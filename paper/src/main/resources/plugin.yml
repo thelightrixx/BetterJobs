@@ -1,0 +1,39 @@
+name: BetterJobs
+version: '${project.version}'
+main: de.lightrixx.betterjobs.BetterJobsPlugin
+api-version: '${api.version}'
+description: Auswählbare Jobs mit MySQL und direkter EconomySystem-Anbindung.
+authors: [lightrixx]
+website: https://github.com/thelightrixx/BetterJobs
+depend: [EconomySystem]
+commands:
+  betterjobs:
+    description: Jobübersicht und Verwaltung.
+    usage: /betterjobs help
+    aliases: [jobs, bj]
+permissions:
+  betterjobs.help:
+    description: Erlaubte Befehle anzeigen.
+    default: true
+  betterjobs.version:
+    description: Installierte Version anzeigen.
+    default: true
+  betterjobs.use:
+    description: Jobs nachschlagen und eigene Mitgliedschaften verwalten.
+    default: true
+  betterjobs.reload:
+    description: Konfiguration neu laden.
+    default: op
+  betterjobs.diagnostics:
+    description: Datenbank und Economy-Anbindung prüfen.
+    default: op
+  betterjobs.update:
+    description: Updates prüfen und bestätigt vorbereiten.
+    default: op
+  betterjobs.admin:
+    description: Verwaltungsbefehle bündeln.
+    default: op
+    children:
+      betterjobs.reload: true
+      betterjobs.diagnostics: true
+      betterjobs.update: true

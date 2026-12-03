@@ -1,0 +1,16 @@
+# MySQL 8.0 oder neuer. Erst Zugangsdaten eintragen und neu starten.
+# Bei fehlender Verbindung bleiben Hilfe, Jobkatalog und Diagnose verfügbar.
+database:
+  host: localhost
+  port: 3306
+  name: betterjobs
+  username: betterjobs
+  password: ''
+  # In Produktion ein gültiges Serverzertifikat verwenden.
+  tls: true
+  pool-size: 4
+  connection-timeout-ms: 5000
+
+jobs:
+  # Eine Absenkung beim Reload entfernt keine bestehenden Mitgliedschaften.
+  max-active: 2

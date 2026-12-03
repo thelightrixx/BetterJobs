@@ -1,0 +1,177 @@
+{
+  "name": "BetterJobs",
+  "repository": "thelightrixx/BetterJobs",
+  "reference": "PunishSystem",
+  "javaRelease": 21,
+  "buildJdk": 25,
+  "artifacts": [
+    {
+      "module": "paper",
+      "metadata": "plugin.yml",
+      "apiVersion": "26.3"
+    }
+  ],
+  "requiredEntries": [
+    "config/general.yml",
+    "config/jobs.yml",
+    "config/messages.yml",
+    "config/updates.yml"
+  ],
+  "forbiddenPrefixes": [
+    "de/Minefalo/",
+    "org/h2/",
+    "com/zaxxer/hikari/",
+    "com/mysql/"
+  ],
+  "commands": {
+    "root": "betterjobs",
+    "package": "de.lightrixx.betterjobs.command",
+    "updaterPackage": "de.lightrixx.betterjobs.update",
+    "messages": "paper/src/main/resources/config/messages.yml",
+    "entries": [
+      {
+        "name": "help",
+        "syntax": "help [Seite]",
+        "description": "Erlaubte Befehle und ihre Verwendung anzeigen.",
+        "permissions": [
+          "betterjobs.help"
+        ],
+        "playerOnly": false,
+        "min": 0,
+        "max": 1,
+        "route": [
+          "help"
+        ],
+        "aliases": [
+          "hilfe"
+        ]
+      },
+      {
+        "name": "version",
+        "syntax": "version",
+        "description": "Installierte Plugin-Version anzeigen.",
+        "permissions": [
+          "betterjobs.version"
+        ],
+        "playerOnly": false,
+        "min": 0,
+        "max": 0,
+        "route": [
+          "version"
+        ]
+      },
+      {
+        "name": "list",
+        "syntax": "list",
+        "description": "Die freigegebenen Berufe anzeigen.",
+        "permissions": [
+          "betterjobs.use"
+        ],
+        "playerOnly": false,
+        "min": 0,
+        "max": 0,
+        "route": [
+          "list"
+        ]
+      },
+      {
+        "name": "info",
+        "syntax": "info <Job>",
+        "description": "Einen Beruf und seine Tätigkeiten nachschlagen.",
+        "permissions": [
+          "betterjobs.use"
+        ],
+        "playerOnly": false,
+        "min": 1,
+        "max": 1,
+        "route": [
+          "info"
+        ]
+      },
+      {
+        "name": "join",
+        "syntax": "join <Job>",
+        "description": "Einem freigegebenen Beruf beitreten.",
+        "permissions": [
+          "betterjobs.use"
+        ],
+        "playerOnly": true,
+        "min": 1,
+        "max": 1,
+        "route": [
+          "join"
+        ]
+      },
+      {
+        "name": "leave",
+        "syntax": "leave <Job>",
+        "description": "Einen eigenen Beruf verlassen.",
+        "permissions": [
+          "betterjobs.use"
+        ],
+        "playerOnly": true,
+        "min": 1,
+        "max": 1,
+        "route": [
+          "leave"
+        ]
+      },
+      {
+        "name": "profile",
+        "syntax": "profile",
+        "description": "Die eigenen gespeicherten Berufe anzeigen.",
+        "permissions": [
+          "betterjobs.use"
+        ],
+        "playerOnly": true,
+        "min": 0,
+        "max": 0,
+        "route": [
+          "profile"
+        ]
+      },
+      {
+        "name": "reload",
+        "syntax": "reload",
+        "description": "Konfiguration nach vollständiger Prüfung neu laden.",
+        "permissions": [
+          "betterjobs.reload"
+        ],
+        "playerOnly": false,
+        "min": 0,
+        "max": 0,
+        "route": [
+          "reload"
+        ]
+      },
+      {
+        "name": "diagnostics",
+        "syntax": "diagnostics",
+        "description": "Betriebszustand und Anbindungen prüfen.",
+        "permissions": [
+          "betterjobs.diagnostics"
+        ],
+        "playerOnly": false,
+        "min": 0,
+        "max": 0,
+        "route": [
+          "diagnostics"
+        ]
+      },
+      {
+        "name": "update",
+        "syntax": "update [status|check|apply confirm]",
+        "description": "Updates prüfen und für den nächsten Start vorbereiten.",
+        "permissions": [
+          "betterjobs.update"
+        ],
+        "playerOnly": false,
+        "min": 0,
+        "max": 2,
+        "route": [
+          "update"
+        ]
+      }
+    ]
+  }
+}

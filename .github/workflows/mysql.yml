@@ -1,0 +1,43 @@
+name: MySQL
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mysql:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: betterjobs-test-only
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -pbetterjobs-test-only"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+      - name: Mitgliedschaften und parallele Beitritte mit MySQL prüfen
+        env:
+          BETTERJOBS_TEST_MYSQL_URL: jdbc:mysql://127.0.0.1:3306/
+          BETTERJOBS_TEST_MYSQL_USER: root
+          BETTERJOBS_TEST_MYSQL_PASSWORD: betterjobs-test-only
+        run: mvn -B -ntp -pl common -am test

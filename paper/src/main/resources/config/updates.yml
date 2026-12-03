@@ -1,0 +1,20 @@
+# Downloads erfolgen ausschließlich mit /betterjobs update apply confirm.
+aktiviert: true
+beim-start-pruefen: true
+intervall-minuten: 60
+nachrichten:
+  prefix: '<gold>BetterJobs</gold> <dark_gray>»</dark_gray> '
+  status: '<gray>Installiert: <current> · verfügbar: <available> · vorbereitet: <staged> · Status: <state></gray>'
+  hilfe: '<gray><command> update status|check|apply confirm</gray>'
+  kein-recht: '<red>Dafür fehlt dir die Berechtigung.</red>'
+  neu-geladen: '<green>Update-Einstellungen neu geladen.</green>'
+  reload-fehler: '<red>Update-Reload abgebrochen. Die bisherigen Werte bleiben aktiv.</red>'
+  verfuegbar: '<green>Version <version> ist verfügbar.</green>'
+  aktuell: '<gray>Du verwendest die aktuelle stabile Version <version>.</gray>'
+  deaktiviert: '<yellow>Die Update-Prüfung ist deaktiviert.</yellow>'
+  zuerst-pruefen: '<yellow>Zuerst <command> update check ausführen. Die Prüfung gilt 15 Minuten.</yellow>'
+  ordner-deaktiviert: '<red>Papers Update-Ordner ist deaktiviert.</red>'
+  laedt: '<gray>Version <version> wird geprüft und heruntergeladen.</gray>'
+  vorbereitet: '<green>Version <version> ist für den nächsten normalen Serverstart vorbereitet.</green>'
+  laeuft: '<yellow>Es läuft bereits ein Update-Auftrag.</yellow>'
+  fehler: '<red>Update fehlgeschlagen. Details stehen im Serverlog.</red>'

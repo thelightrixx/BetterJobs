@@ -1,0 +1,13 @@
+# v0.1.0 verwaltet Berufe und Beitritte; Tätigkeiten zahlen noch kein Geld aus.
+# Stabile IDs verwenden. Umbenennen der ID erzeugt einen anderen Beruf.
+jobs:
+  woodcutter:
+    name: Holzfäller
+    description: Holz sammeln und Wälder bewirtschaften.
+    enabled: true
+    activities: [BREAK_LOG]
+  miner:
+    name: Bergarbeiter
+    description: Erze abbauen und unter Tage arbeiten.
+    enabled: true
+    activities: [BREAK_ORE]

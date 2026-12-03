@@ -1,0 +1,97 @@
+package de.lightrixx.betterjobs.command;
+
+import de.lightrixx.betterjobs.BetterJobsPlugin;
+import de.lightrixx.betterjobs.model.JobDefinition;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandSender;
+import org.bukkit.command.TabExecutor;
+import org.bukkit.entity.Player;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/** Rechte, Argumentzahl und Spielerpflicht prüft die gemeinsame FamilienBefehle-Schicht. */
+public final class JobsCommand implements TabExecutor {
+    private final BetterJobsPlugin plugin;
+
+    public JobsCommand(BetterJobsPlugin plugin) {
+        this.plugin = plugin;
+    }
+
+    @Override public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        var settings = plugin.settings();
+        switch (args[0].toLowerCase(Locale.ROOT)) {
+            case "version" -> plugin.send(sender, "version", Map.of(
+                    "version", plugin.getPluginMeta().getVersion(), "paper", plugin.getServer().getMinecraftVersion(),
+                    "java", Integer.toString(Runtime.version().feature())));
+            case "list" -> {
+                plugin.send(sender, "list-header", Map.of("limit", Integer.toString(settings.maxActive())));
+                for (var job : settings.catalogue().available()) {
+                    plugin.send(sender, "job-line", Map.of("job", job.id(), "name", job.name(), "description", job.description()));
+                }
+                if (settings.catalogue().available().isEmpty()) plugin.send(sender, "empty");
+                plugin.send(sender, "foundation");
+            }
+            case "info", "join" -> {
+                String id = args[1].toLowerCase(Locale.ROOT);
+                var job = settings.catalogue().find(id).filter(JobDefinition::enabled);
+                if (job.isEmpty()) {
+                    plugin.send(sender, "unknown-job", Map.of("job", id));
+                    return true;
+                }
+                var definition = job.orElseThrow();
+                if (args[0].equals("info")) {
+                    plugin.send(sender, "job-info", Map.of("job", id, "name", definition.name(),
+                            "description", definition.description(), "state", "beitretbar; Vergütung folgt",
+                            "activities", String.join(", ", definition.activities().stream().map(Enum::name).sorted().toList())));
+                } else {
+                    var player = ((Player) sender).getUniqueId();
+                    plugin.storage(sender, "Jobbeitritt", storage -> storage.join(player, id, settings.maxActive()), result -> {
+                        switch (result) {
+                            case JOINED -> plugin.send(sender, "joined", Map.of("name", definition.name()));
+                            case ALREADY_JOINED -> plugin.send(sender, "already-joined");
+                            case LIMIT_REACHED -> plugin.send(sender, "limit-reached");
+                        }
+                    });
+                }
+            }
+            case "leave" -> {
+                String id = args[1].toLowerCase(Locale.ROOT);
+                try {
+                    JobDefinition.requireId(id);
+                } catch (IllegalArgumentException invalid) {
+                    plugin.send(sender, "unknown-job", Map.of("job", id));
+                    return true;
+                }
+                var player = ((Player) sender).getUniqueId();
+                plugin.storage(sender, "Jobaustritt", storage -> storage.leave(player, id), left ->
+                        plugin.send(sender, left ? "left" : "not-joined", Map.of("job", id)));
+            }
+            case "profile" -> {
+                var player = ((Player) sender).getUniqueId();
+                plugin.storage(sender, "Jobprofil", storage -> storage.list(player), memberships -> {
+                    plugin.send(sender, "profile-header", Map.of("count", Integer.toString(memberships.size()),
+                            "limit", Integer.toString(plugin.settings().maxActive())));
+                    for (var membership : memberships) {
+                        plugin.send(sender, "profile-line", Map.of("job", membership.job(),
+                                "name", plugin.settings().catalogue().displayName(membership.job())));
+                    }
+                    if (memberships.isEmpty()) plugin.send(sender, "empty");
+                });
+            }
+            case "reload" -> plugin.reloadSettings(sender);
+            case "diagnostics" -> plugin.diagnostics(sender);
+            default -> plugin.send(sender, "standard-unbekannt", Map.of("eingabe", args[0], "befehl", "/betterjobs help"));
+        }
+        return true;
+    }
+
+    @Override public List<String> onTabComplete(CommandSender sender, Command command, String label, String[] args) {
+        if (args.length == 2 && List.of("info", "join").contains(args[0].toLowerCase(Locale.ROOT))) {
+            return plugin.settings().catalogue().available().stream().map(JobDefinition::id)
+                    .filter(id -> id.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
+        }
+        return List.of();
+    }
+}
