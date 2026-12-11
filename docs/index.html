@@ -80,7 +80,7 @@ SOFTWARE.
 
   --mc-bg:#0b0e13;
 
-  --sidebar-w:272px; --toc-w:236px; --header-h:60px;
+  --sidebar-w:272px; --toc-w:252px; --header-h:60px;
   --font:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI Variable Text','Segoe UI',Roboto,'Helvetica Neue','Noto Sans','Liberation Sans',Arial,sans-serif;
   --display:'Poppins','Segoe UI Variable Display','Segoe UI',system-ui,sans-serif;
   --mono:'JetBrains Mono',ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;
@@ -165,8 +165,8 @@ main:focus-visible{outline:none}
 .nav-group a[aria-current="page"]::before{opacity:1;transform:none}
 
 /* Inhaltsverzeichnis */
-.toc{position:sticky;top:var(--header-h);height:calc(100vh - var(--header-h));overflow-y:auto;padding:56px 24px 40px 4px;font-size:13.5px;scrollbar-width:thin}
-.toc h2{font:500 13px/1.4 var(--display);margin:0 0 10px;color:var(--text-3)}
+.toc{position:sticky;top:var(--header-h);height:calc(100vh - var(--header-h));overflow-y:auto;padding:0 24px 40px 4px;font-size:13.5px;scrollbar-width:thin}
+.toc h2{font:500 13px/1.4 var(--display);margin:0 0 10px;padding-top:56px;color:var(--text-3)}
 .toc-links{position:relative}
 .toc-marker{position:absolute;inset:0 auto auto 0;width:2px;height:var(--marker-height,0px);transform:translateY(var(--marker-top,0px));background:var(--accent);border-radius:2px;opacity:0;pointer-events:none}
 .toc-marker.on{opacity:1}
@@ -178,6 +178,40 @@ main:focus-visible{outline:none}
 .page-toc a{display:block;padding:5px 0;font-size:14.5px;line-height:1.5}
 .page-toc a.l3{padding-left:16px}
 .page-toc a.cmd{font-family:var(--mono)}
+.toc-cats-label{margin:0 0 7px;color:var(--text-3);font:500 11px/1.4 var(--display);letter-spacing:.04em;text-transform:uppercase}
+.toc-cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:0 0 18px}
+.toc>.toc-filter{position:sticky;top:0;z-index:2;margin:0 0 14px;padding:4px 0 8px;background:var(--bg);box-shadow:0 1px 0 var(--line)}
+.toc>.toc-filter .toc-cats{margin-bottom:0}
+.toc-cat{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--text-3);font:500 11.5px/1.3 var(--font);text-align:left}
+.toc-cat:hover{border-color:var(--line-2);color:var(--text)}
+.toc-cat[aria-pressed="true"]{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 32%,transparent);color:var(--accent-ink)}
+.toc-cat b{flex:none;font:500 10px/1 var(--mono)}
+.toc-series{margin:0 0 10px}
+.toc-series-label{display:block;margin:0 0 3px 14px;color:var(--text-3);font:500 10.5px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.toc a.cl-toc{padding-top:3px;padding-bottom:5px}
+.cl-toc-ver{display:block;color:var(--accent-ink);font:500 11.5px/1.4 var(--mono)}
+.cl-toc-sum{display:block;margin-top:1px;color:var(--text-3);font-size:12.5px;line-height:1.35}
+.toc a.cl-toc:hover .cl-toc-sum,.toc a.cl-toc[aria-current="location"] .cl-toc-sum{color:var(--text)}
+.toc a.cl-toc-sub{padding-top:0;padding-bottom:7px}
+.cl-toc-subt{display:block;color:var(--text-3);font-size:12px;line-height:1.35}
+.toc a.cl-toc-sub:hover .cl-toc-subt,.toc a.cl-toc-sub[aria-current="location"] .cl-toc-subt{color:var(--text)}
+
+/* Changelog */
+.page h2.cl-entry{display:flex;flex-direction:column;gap:2px;margin-top:54px;padding-top:26px;border-top:1px solid var(--line);font-size:23px}
+.page h2.cl-entry:first-of-type{margin-top:36px;padding-top:0;border-top:0}
+.cl-ver{color:var(--accent-ink);font:500 12px/1.4 var(--mono);letter-spacing:.06em}
+.cl-title{font:500 23px/1.25 var(--display);letter-spacing:-.02em}
+.cl-highlights{display:grid;gap:7px;margin:0 0 10px;padding:0;list-style:none}
+.cl-highlights li{position:relative;margin:0;padding:11px 14px 11px 37px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);line-height:1.55;break-inside:avoid}
+.cl-highlights li::before{content:"";position:absolute;left:14px;top:18px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.cl-highlights strong{font-weight:600}
+.cl-details{background:transparent;border:0;border-left:2px solid var(--line);border-radius:0;margin:4px 0 22px}
+.cl-details summary{justify-content:flex-start;gap:8px;padding:6px 12px;color:var(--text-3);font-size:14px}
+.cl-details summary::after{order:-1;width:6px;height:6px;border-width:0 1.5px 1.5px 0;margin:0}
+.cl-details summary:hover{background:transparent;color:var(--text)}
+.cl-details[open] summary{border-bottom:0}
+.cl-details>ul{margin:0 12px 8px;padding:2px 0 2px 28px}
+.cl-details li{color:var(--text-2);font-size:14.5px}
 
 /* ---------- Seitenkopf ---------- */
 .crumb{font-size:14px;color:var(--text-3);margin-bottom:12px}
@@ -513,7 +547,8 @@ details>div{padding:14px 18px 2px}
   .lead,.crumb,.foot{color:#333!important}
   .page code{background:#eee;color:#111}
   .page a>code{color:#000}
-  .page{display:block!important;max-width:none;break-after:page}
+  .page a{color:#000!important;text-decoration-color:#000!important}
+  .page{display:block!important;max-width:none;break-after:page;color:#000!important}
   .code,.wk-out,.mc{background:#fff!important;color:#000!important;border:1px solid #999}
   .code pre,.code code{color:#000!important}
   .code pre span,.mc span{color:#000!important}
@@ -522,6 +557,10 @@ details>div{padding:14px 18px 2px}
   .tbl table{min-width:0}
   .tbl :is(th,td) code{white-space:normal;overflow-wrap:anywhere}
   .tbl,.tbl th,.tbl td,details,details summary,.cmd-card,.callout{background:#fff!important;color:#000!important;border-color:#999!important}
+  .cl-highlights li,.cl-details{background:#fff!important;color:#000!important;border-color:#999!important}
+  .cl-ver,.cl-title,.cl-details summary,.cl-details li{color:#000!important}
+  .cl-details li::marker{color:#444!important}
+  .cl-highlights li::before{background:#444!important}
   details::details-content{block-size:auto;opacity:1;content-visibility:visible;overflow:visible}
   .tbl tr,.cmd-card,.callout,details{break-inside:avoid}
 }
@@ -566,7 +605,7 @@ details>div{padding:14px 18px 2px}
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
   </button>
   <button class="brand" id="brand" aria-label="Zur Startseite des Handbuchs"><svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#966000"/><g fill="none" stroke="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="18" height="13" rx="2"/><path d="M10 10V7a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3M5 15h18M12 14v4h4v-4"/></g></svg>BetterJobs <small>Handbuch</small></button>
-  <span class="ver">v0.1.0</span>
+  <span class="ver">v0.2.0</span>
   <div class="grow"></div>
   <button class="search-btn" id="searchBtn" aria-label="Handbuch durchsuchen">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -586,29 +625,29 @@ details>div{padding:14px 18px 2px}
 <section class="page" data-id="ueberblick" data-title="Überblick und Wegweiser" data-group="Start">
 <h1>BetterJobs Handbuch</h1>
 
-<p class="lead">BetterJobs legt die Grundlage für auswählbare Berufe und spätere Einnahmen aus Ingame-Tätigkeiten.</p>
-<div class="hero"><div class="hero-copy"><p>Dieser Stand verwaltet Holzfäller und Bergarbeiter mit MySQL. Standardmäßig darf jeder Spieler zwei Jobs gleichzeitig ausüben.</p><p>Tätigkeitswertung, Erfahrung, Level und Geldauszahlungen folgen. Der Katalog beschreibt die vorgesehenen Tätigkeiten, belohnt sie aber noch nicht.</p><div class="hero-actions"><a class="hero-action primary" href="#/installation">Installation starten</a><a class="hero-action" href="#/schnellstart">Erste Berufe wählen</a></div></div></div>
-<p class="muted">Handbuchstand: <time datetime="2026-12-03">03.12.2026</time> · v0.1.0 · Paper/Purpur 26.3</p>
+<p class="lead">Wähle deine Berufe, sammle Erfahrung und verdiene mit jedem Level mehr.</p>
+<div class="hero"><div class="hero-copy"><p>Ob du am liebsten Wälder bewirtschaftest, Tiere züchtest oder neue Gebiete erkundest, mit <code>/jobs menu</code> findest du die passenden Berufe.</p><p>Du kannst zwei der neun Berufe gleichzeitig ausüben. Wechselst du später zurück, arbeitest du mit deinem bisherigen Level weiter.</p><div class="hero-actions"><a class="hero-action primary" href="#/berufe">Berufe vergleichen</a><a class="hero-action" href="#/schnellstart">Ersten Lohn verdienen</a></div></div></div>
+<p class="muted">Handbuchstand · <time datetime="2026-12-11">11.12.2026</time> · v0.2.0 · Paper/Purpur 26.3</p>
 <!-- SHARED:overview-cards -->
-<h2 data-anchor="was-moechtest-du-tun">Was möchtest du tun?</h2>
+<h2 data-anchor="was-moechtest-du-tun">Einstieg nach Aufgabe</h2>
 <div class="cards">
-  <a class="card" href="#/installation"><b>Zum ersten Mal einrichten</b><span>Voraussetzungen, passende JARs und den ersten Start prüfen.</span></a>
-  <a class="card" href="#/schnellstart"><b>Die ersten Schritte machen</b><span>Ein Beispiel durchspielen und das Ergebnis im Spiel prüfen.</span></a>
+  <a class="card" href="#/installation"><b>Erste Einrichtung</b><span>Voraussetzungen, passende JARs und den ersten Start prüfen.</span></a>
+  <a class="card" href="#/schnellstart"><b>Den Moderationsablauf üben</b><span>Ein Beispiel durchspielen und das Ergebnis im Spiel prüfen.</span></a>
   <a class="card" href="#/befehle"><b>Einen Befehl nachschlagen</b><span>Syntax, Rechte, Aliase und Beispiele finden.</span></a>
-  <a class="card" href="#/config-uebersicht"><b>Eine Einstellung ändern</b><span>Die zuständige Datei und die richtige Übernahme der Änderung finden.</span></a>
+  <a class="card" href="#/config-uebersicht"><b>Eine Einstellung ändern</b><span>Die zuständige Datei finden und die Änderung richtig übernehmen.</span></a>
   <a class="card" href="#/betrieb"><b>Aktualisieren oder sichern</b><span>Updates vorbereiten, Daten sichern und einen Stand wiederherstellen.</span></a>
   <a class="card" href="#/fehlerbehebung"><b>Ein Problem lösen</b><span>Symptome eingrenzen und die passende Prüfung durchführen.</span></a>
 </div>
 <!-- /SHARED:overview-cards -->
-<h2 data-anchor="funktionen">Was BetterJobs bereits kann</h2><ul><li>Berufe aus einer geprüften Konfiguration laden.</li><li>Beitritte, Austritte und das gemeinsame Joblimit in MySQL verwalten.</li><li>Die öffentliche EconomySystem-API einbinden.</li><li>Konfiguration neu laden, Verbindungen diagnostizieren und stabile Updates prüfen.</li></ul>
-<h2 data-anchor="arbeitsauftrag">Arbeitsauftrag und nächste Schritte</h2><p>Entwickle BetterJobs als eigenständiges Paper-26.x-Plugin nach der PunishSystem-Vorlage. Übernimm Projektregeln, Build- und Release-Werkzeuge sowie die identische Handbuchoberfläche mit eigener Akzentfarbe und eigenem Icon. Spieler wählen ihre Berufe; MySQL speichert ihre Daten. Binde ausschließlich die öffentliche EconomySystem-API an. Erarbeite weitere Spielregeln gemeinsam über das Fragen-Tool.</p><p>Zuerst werden Holzfäller und Bergarbeiter zu Verdienstmöglichkeiten ausgebaut. Danach folgen Erkundung und Funde. Vor den ersten Auszahlungen werden Fortschritt, Vergütung, Missbrauchsschutz und ein dauerhaftes Buchungsjournal festgelegt und umgesetzt.</p>
+<h2 data-anchor="funktionen">Für den Serverbetrieb</h2>
+<p>Richte <a href="#/installation">MySQL und EconomySystem</a> ein. Prüfe vor dem Start die Löhne in <a href="#/config-uebersicht">jobs.yml</a>. Die <a href="#/speicher">Buchungsübersicht</a> erklärt, wie du offene Auszahlungen nach einem Verbindungsabbruch prüfst.</p>
 <!-- SHARED:navigation-help -->
 <h2 data-anchor="navigation-und-suche">Navigation und Suche</h2>
 <p>Links stehen die Themen nach Aufgaben. Öffne eine Gruppe, um ihre Kapitel zu sehen. Rechts findest du die Abschnitte der aktuellen Seite; auf schmalen Bildschirmen stehen sie unter der Einleitung. Die Menütaste öffnet dort die Navigation.</p>
 <p>Mit <kbd>Strg</kbd> + <kbd>K</kbd>, auf macOS <kbd>⌘</kbd> + <kbd>K</kbd>, oder <kbd>/</kbd> öffnest du die Suche. Sie findet auch Befehle, Berechtigungen und Konfigurationsschlüssel. <kbd>Esc</kbd> schließt sie. Das <code>#</code> an einer Überschrift verlinkt direkt auf den Abschnitt.</p>
 <p>Die <a href="#/befehle">Befehlsreferenz</a> und der <a href="#/changelog">Changelog</a> haben eigene Filter. Der Farbschalter in der Kopfzeile wechselt zwischen System, Hell und Dunkel.</p>
 <!-- /SHARED:navigation-help --><!-- SHARED:wayfinder -->
-<h2 data-anchor="wo-finde-ich-was">Wo finde ich was?</h2>
+<h2 data-anchor="wo-finde-ich-was">Kapitel nach Aufgabe</h2>
 <div class="tbl"><table>
   <thead><tr><th scope="col">Aufgabe</th><th scope="col">Einstieg</th></tr></thead>
   <tbody>
@@ -619,7 +658,7 @@ details>div{padding:14px 18px 2px}
     <tr><td>Am Projekt arbeiten</td><td><a href="#/projektstandard">Entwicklung</a> und <a href="#/lizenz">Lizenzen</a>.</td></tr>
   </tbody>
 </table></div>
-<h2 data-anchor="einstieg-nach-aufgabe">Einstieg nach Aufgabe</h2>
+<h2 data-anchor="einstieg-nach-aufgabe">Ablauf für Administration und Benutzung</h2>
 <ul>
   <li><strong>Administration:</strong> <a href="#/installation">installieren und prüfen</a> → <a href="#/rechte">Rechte vergeben</a> → <a href="#/config-uebersicht">Einstellungen pflegen</a> → <a href="#/betrieb">Updates und Sicherungen vorbereiten</a>.</li>
   <li><strong>Benutzung:</strong> <a href="#/schnellstart">ein Beispiel durchspielen</a> → <a href="#/befehle">Befehle nachschlagen</a> → <a href="#/faq">offene Fragen klären</a>.</li>
@@ -627,7 +666,7 @@ details>div{padding:14px 18px 2px}
 <!-- /SHARED:wayfinder --><!-- SHARED:offline-help -->
 <h2 data-anchor="offline">Offline lesen und drucken</h2>
 <p>Öffne <code>docs/index.html</code> direkt im Browser. Inhalte, Suche, Schriften und interaktive Beispiele sind in der Datei enthalten und funktionieren ohne Server oder Internet. Beispiele führen keine Befehle auf deinem Server aus. Downloads, GitHub und externe Referenzen benötigen eine Verbindung.</p>
-<p>Die Druckfunktion des Browsers gibt das ganze Handbuch aus, öffnet Detailabschnitte und hebt aktive Befehls- und Changelogfilter für den Druck auf. Über den Druckdialog kannst du das Handbuch als PDF speichern. Die Filtereinstellungen werden nach dem Druck wiederhergestellt.</p>
+<p>Beim Drucken gibt der Browser das ganze Handbuch aus, klappt Detailabschnitte auf und zeigt alle Befehls- und Changelogzeilen. Über den Druckdialog kannst du das Handbuch als PDF speichern. Die Filter bleiben erhalten und wirken nach dem Druck wieder.</p>
 <!-- /SHARED:offline-help -->
 </section>
 
@@ -644,8 +683,43 @@ details>div{padding:14px 18px 2px}
 <section class="page" data-id="schnellstart" data-title="Schnellstart" data-group="Start">
 <h1>Schnellstart</h1>
 
-<ol><li><code>/jobs list</code> zeigt die freigegebenen Berufe.</li><li><code>/jobs info woodcutter</code> erklärt den Holzfäller.</li><li><code>/jobs join woodcutter</code> speichert den Beitritt in MySQL.</li><li><code>/jobs join miner</code> belegt den zweiten Jobplatz.</li><li><code>/jobs profile</code> zeigt beide Berufe, auch nach einem Neustart.</li><li><code>/jobs leave woodcutter</code> gibt den Jobplatz wieder frei.</li></ol><p>Alle genannten Befehle funktionieren auch unter <code>/betterjobs</code> und <code>/bj</code>. In v0.1.0 zahlen Holzabbau und Erzabbau noch kein Geld aus.</p>
+<ol class="steps">
+<li><strong>Beruf wählen</strong>Öffne <code>/jobs menu</code>. Mit einem Linksklick auf das Diamanterz trittst du dem Bergarbeiter bei. Alternativ gib <code>/jobs join miner</code> ein. Warte die Bestätigung ab.</li>
+<li><strong>Erstes Level erreichen</strong>Baue im Überlebensmodus zehn natürlich vorkommende Erze mit passendem Werkzeug ab. Der Bergarbeiter erhält pro Block mit Drops 10 XP und 1,00. Nach 100 XP erreichst du Level 2.</li>
+<li><strong>Lohn prüfen</strong>Das nächste Erz bringt 1,05. Die Aktionsleiste zeigt den Verdienst nach dem Speichern an. In <code>/jobs payments</code> siehst du, ob EconomySystem die Sammelbuchung bestätigt hat.</li>
+<li><strong>Beruf wechseln</strong>Im Menü leuchten aktive Berufe. Ein Rechtsklick beendet den Beruf sofort. Mit <code>/jobs leave miner</code> erreichst du dasselbe. Beim Wiedereintritt bleiben XP und Verdienst erhalten.</li>
+</ol>
+<p>Das Buch im Menü öffnet dein Profil, der Goldbarren zeigt deine letzten zehn Buchungen. Umschalt + Linksklick auf einen Beruf öffnet dessen Top 10. Die Rangliste enthält auch frühere Mitglieder mit ihrem zuletzt bei der Arbeit gespeicherten Namen.</p>
+</section>
 
+<section class="page" data-id="berufe" data-title="Berufe und Löhne" data-group="Start">
+<h1>Berufe und Löhne</h1>
+<p>Diese Werte gelten für den mitgelieferten Katalog. Auf deinem Server zeigt <code>/jobs info miner</code> die eingestellten Werte für den Bergarbeiter. Ersetze <code>miner</code> durch die gewünschte ID.</p>
+<div class="tbl"><table><thead><tr><th>Beruf und ID</th><th>Tätigkeit</th><th>XP</th><th>Startlohn</th><th>Plus je Level</th></tr></thead><tbody>
+<tr><td>Holzfäller<br><code>woodcutter</code></td><td>Fälle ungeschälte Stämme oder Netherstiele.<br><code>BREAK_LOG</code></td><td>5</td><td>0,50</td><td>0,02</td></tr>
+<tr><td>Bergarbeiter<br><code>miner</code></td><td>Baue Erze oder antiken Schrott ab.<br><code>BREAK_ORE</code></td><td>10</td><td>1,00</td><td>0,05</td></tr>
+<tr><td>Landwirt<br><code>farmer</code></td><td>Ernte ausgewachsene Feldfrüchte.<br><code>HARVEST</code></td><td>2</td><td>0,15</td><td>0,01</td></tr>
+<tr><td>Fischer<br><code>fisher</code></td><td>Angle Kabeljau, Lachs, Tropen- oder Kugelfische.<br><code>CATCH_FISH</code></td><td>15</td><td>1,50</td><td>0,07</td></tr>
+<tr><td>Jäger<br><code>hunter</code></td><td>Besiege natürlich erschienene Monster.<br><code>HUNT</code></td><td>12</td><td>1,20</td><td>0,06</td></tr>
+<tr><td>Tierzüchter<br><code>breeder</code></td><td>Züchte Tiere und erhalte Nachwuchs.<br><code>BREED</code></td><td>20</td><td>2,00</td><td>0,10</td></tr>
+<tr><td>Schäfer<br><code>shepherd</code></td><td>Schere Schafe mit nachgewachsener Wolle.<br><code>SHEAR</code></td><td>6</td><td>0,60</td><td>0,03</td></tr>
+<tr><td>Entdecker<br><code>explorer</code></td><td>Betritt zu Fuß neue Gebiete von 512 × 512 Blöcken.<br><code>EXPLORE</code></td><td>50</td><td>5,00</td><td>0,25</td></tr>
+<tr><td>Schatzsucher<br><code>treasure</code></td><td>Angle seltene Schätze wie Sättel oder verzauberte Bücher.<br><code>CATCH_TREASURE</code></td><td>40</td><td>4,00</td><td>0,20</td></tr>
+</tbody></table></div>
+<h2>Level und Lohn berechnen</h2>
+<p>Alle starten auf Level 1. Für den nächsten Aufstieg brauchst du 100 mal dein aktuelles Level an zusätzlichen XP. Level 2 beginnt bei 100 XP, Level 3 bei 300 XP und Level 50 bei 122.500 XP. Danach zählen weitere XP für die Rangliste. Der Lohn bleibt auf dem Höchstwert.</p>
+<p><label for="jobLevel">Beispiel für Level <output id="levelLabel" for="jobLevel">2</output></label> <input type="range" min="1" max="50" value="2" id="jobLevel"></p>
+<div class="mc" aria-live="polite"><div id="levelExample">Bergarbeiter · 100 XP · 1,05 je Erz</div></div>
+<p class="mc-cap">Verschiebe den Regler, um die Standardlöhne für Erz und Holz zu vergleichen. Der höhere Satz gilt ab der Aktion nach dem Aufstieg.</p>
+<h2>Welche Aktionen zählen?</h2>
+<p>Du brauchst eine aktive Mitgliedschaft, das Recht <code>betterjobs.use</code> und den Überlebensmodus. Abgebrochene Aktionen zählen nicht. Pro Spieler und Server berücksichtigt BetterJobs höchstens 64 erkannte Tätigkeiten in 100 Serverticks. Dazu gehören auch Tätigkeiten anderer Berufe. Bei 20 Ticks pro Sekunde sind das fünf Sekunden.</p>
+<ul>
+<li><strong>Holz und Erz</strong> zählen einmal pro abgebautem Block mit Drops, unabhängig von Glück. Ungeschälte Stämme einschließlich Netherstielen, normale Erze, Tiefenschiefererze, Nethererze und antiker Schrott zählen. BetterJobs markiert platzierte Blöcke und Ziele von Kolbenbewegungen im Chunk. Vor der Installation platzierte Blöcke und direkte Weltänderungen anderer Werkzeuge sind nicht zuverlässig erkennbar.</li>
+<li><strong>Ernte</strong> zählt beim Abbau von reifem Weizen, Kartoffeln, Karotten, Roter Bete, Netherwarzen oder Kakao mit Drops.</li>
+<li><strong>Angeln</strong> unterscheidet die vier Fischarten von Schätzen. Als Schätze gelten Sattel, Namensschild, Nautilusschale, verzaubertes Buch sowie verzauberte Angeln und Bögen. Müll zählt nicht.</li>
+<li><strong>Jagd und Tierhaltung</strong> zählen Spielerabschüsse natürlich erschienener Monster, das Züchten von Tieren mit zugeordnetem Spieler und das Scheren von Schafen. Spawner-Monster sind ausgeschlossen.</li>
+<li><strong>Erkundung</strong> zählt beim normalen Überqueren einer Gebietsgrenze. Jedes Zielgebiet zählt einmal pro Spieler und Welt. Die Grenzen liegen bei Vielfachen von 512 auf der X- und Z-Achse. Teleports, große Positionssprünge, Fahrzeuge, Flug und Gleitflug sind ausgeschlossen.</li>
+</ul>
 </section>
 
 <section class="page" data-id="befehle" data-title="Befehlsreferenz" data-group="Befehlsreferenz">
@@ -661,12 +735,16 @@ details>div{padding:14px 18px 2px}
   </tbody>
 </table></div>
 <p>Klammern und senkrechte Striche werden nicht mitgetippt. Im Spiel beginnt ein Befehl mit <code>/</code>; in der Serverkonsole lässt du den Schrägstrich weg. Ob die Konsole einen Befehl ausführen kann, steht bei seiner Beschreibung. Verwende für Spielerargumente den echten Minecraft-Namen, sofern der Befehl nichts anderes beschreibt.</p>
-<!-- /SHARED:command-syntax --><!-- COMMAND-STANDARD -->
+<!-- /SHARED:command-syntax --><div class="command-tools" role="search" aria-label="Befehle filtern"><label for="commandFilter">Befehle filtern</label><div class="command-filter-row"><input id="commandFilter" type="search" placeholder="Befehl, Recht oder Stichwort" autocomplete="off" spellcheck="false" aria-controls="commandIndex" aria-describedby="commandFilterHint"><button type="button" id="commandReset">Zurücksetzen</button></div><p id="commandFilterHint">Mehrere Wörter grenzen die Treffer ein.</p><p id="commandCount" role="status"></p></div><p id="commandEmpty" class="empty" hidden>Keine passenden Treffer. Filter zurücksetzen.</p>
+<!-- COMMAND-STANDARD -->
 <p><code>/betterjobs</code> und <code>/betterjobs help [Seite]</code> zeigen die für deine Rechte verfügbaren Befehle, zehn pro Seite. TAB bietet nur erlaubte Befehle und passende Argumente an. Ein Aufruf ohne Unterbefehl führt keine Spielaktion aus.</p>
 <p>Verwaltung: <code>/betterjobs version</code>, <code>/betterjobs reload</code>, <code>/betterjobs diagnostics</code> und <code>/betterjobs update</code>. Der Reload prüft auch die Update-Einstellungen. Ein Download braucht <code>update apply confirm</code>; übernommen wird die JAR beim nächsten normalen Serverstart.</p>
 <div class="tbl"><table data-command-index id="commandIndex"><thead><tr><th scope="col">Befehl</th><th scope="col">Wirkung</th><th scope="col">Recht</th><th scope="col">Ausführung</th></tr></thead><tbody>
 <tr><td><code>/betterjobs help [Seite]</code></td><td>Erlaubte Befehle und ihre Verwendung anzeigen.</td><td><code>betterjobs.help</code></td><td>Spiel und Konsole</td></tr>
 <tr><td><code>/betterjobs version</code></td><td>Installierte Plugin-Version anzeigen.</td><td><code>betterjobs.version</code></td><td>Spiel und Konsole</td></tr>
+<tr><td><code>/betterjobs menu</code></td><td>Berufe und Fortschritt im Menü ansehen und Berufe wechseln.</td><td><code>betterjobs.use</code></td><td>Nur im Spiel</td></tr>
+<tr><td><code>/betterjobs top &lt;Job&gt;</code></td><td>Die zehn besten Spieler eines Berufs nach XP anzeigen.</td><td><code>betterjobs.use</code></td><td>Spiel und Konsole</td></tr>
+<tr><td><code>/betterjobs payments</code></td><td>Die letzten zehn eigenen Auszahlungen prüfen.</td><td><code>betterjobs.use</code></td><td>Nur im Spiel</td></tr>
 <tr><td><code>/betterjobs list</code></td><td>Die freigegebenen Berufe anzeigen.</td><td><code>betterjobs.use</code></td><td>Spiel und Konsole</td></tr>
 <tr><td><code>/betterjobs info &lt;Job&gt;</code></td><td>Einen Beruf und seine Tätigkeiten nachschlagen.</td><td><code>betterjobs.use</code></td><td>Spiel und Konsole</td></tr>
 <tr><td><code>/betterjobs join &lt;Job&gt;</code></td><td>Einem freigegebenen Beruf beitreten.</td><td><code>betterjobs.use</code></td><td>Nur im Spiel</td></tr>
@@ -676,12 +754,16 @@ details>div{padding:14px 18px 2px}
 <tr><td><code>/betterjobs diagnostics</code></td><td>Betriebszustand und Anbindungen prüfen.</td><td><code>betterjobs.diagnostics</code></td><td>Spiel und Konsole</td></tr>
 <tr><td><code>/betterjobs update [status|check|apply confirm]</code></td><td>Updates prüfen und für den nächsten Start vorbereiten.</td><td><code>betterjobs.update</code></td><td>Spiel und Konsole</td></tr>
 </tbody></table></div>
-<!-- /COMMAND-STANDARD --><h2>Aliase und Jobkennungen</h2><p><code>/jobs</code> und <code>/bj</code> sind feste Aliase. Jobargumente verwenden die stabile ID aus jobs.yml, beispielsweise <code>woodcutter</code> oder <code>miner</code>. TAB schlägt für info und join freigegebene Jobs vor. <code>leave</code> akzeptiert auch gespeicherte IDs entfernter Berufe; diese können im Profil nachgeschlagen werden.</p>
+<!-- /COMMAND-STANDARD --><h2>Aliase und Jobkennungen</h2><p><code>/jobs</code> und <code>/bj</code> sind feste Aliase. Jobargumente verwenden die stabile ID aus jobs.yml, beispielsweise <code>woodcutter</code> oder <code>miner</code>. TAB schlägt für info, join, leave und top freigegebene Jobs vor. <code>leave</code> akzeptiert auch gespeicherte IDs entfernter Berufe; diese können im Profil nachgeschlagen werden.</p>
 </section>
 
 <section class="page" data-id="config-uebersicht" data-title="Dateien und Zuständigkeiten" data-group="Konfiguration und Rechte">
 <h1>Dateien und Zuständigkeiten</h1>
-<p>Alle Konfigurationsdateien liegen unter <code>plugins/BetterJobs/config/</code>. Eigene Dateien werden beim Start nicht überschrieben; fehlende allgemeine Schlüssel und Spieltexte werden mit den Vorgaben gelesen.</p><div class="tbl"><table><thead><tr><th>Datei</th><th>Aufgabe</th><th>Übernahme</th></tr></thead><tbody><tr><td>general.yml</td><td>MySQL-Verbindung und Joblimit</td><td>Limit per Reload; Verbindung per Neustart</td></tr><tr><td>jobs.yml</td><td>Berufe und vorgesehene Tätigkeiten</td><td>Reload</td></tr><tr><td>messages.yml</td><td>Spieltexte als MiniMessage</td><td>Reload</td></tr><tr><td>updates.yml</td><td>Update-Prüfung und Update-Texte</td><td>Reload</td></tr></tbody></table></div><p>Eine Änderung der Job-ID ist eine neue Definition. Entfernte oder deaktivierte Berufe werden nicht automatisch aus den Mitgliedschaften gelöscht. Spieler können sie weiterhin verlassen. Ein verringertes Limit entfernt keine vorhandenen Jobs. Bereits angenommene Datenbankaufträge werden mit den Werten ihres Aufrufs abgeschlossen.</p><details><summary>general.yml – Standardwerte</summary><div><pre data-source="paper/src/main/resources/config/general.yml"># MySQL 8.0 oder neuer. Erst Zugangsdaten eintragen und neu starten.
+<p>Alle Konfigurationsdateien liegen unter <code>plugins/BetterJobs/config/</code>. Eigene Dateien werden beim Start nicht überschrieben; fehlende allgemeine Schlüssel und Spieltexte werden mit den Vorgaben gelesen.</p><div class="tbl"><table><thead><tr><th>Datei</th><th>Aufgabe</th><th>Übernahme</th></tr></thead><tbody><tr><td>general.yml</td><td>MySQL-Verbindung und Joblimit</td><td>Limit per Reload; Verbindung per Neustart</td></tr><tr><td>jobs.yml</td><td>Berufe, Tätigkeiten, XP und Löhne</td><td>Reload</td></tr><tr><td>messages.yml</td><td>Spieltexte als MiniMessage</td><td>Reload</td></tr><tr><td>updates.yml</td><td>Update-Prüfung und Update-Texte</td><td>Reload</td></tr></tbody></table></div><p>Eine Änderung der Job-ID ist eine neue Definition. Entfernte oder deaktivierte Berufe werden nicht automatisch aus den Mitgliedschaften gelöscht. Spieler können sie weiterhin verlassen. Ein verringertes Limit entfernt keine vorhandenen Jobs. Bereits angenommene Datenbankaufträge werden mit den Werten ihres Aufrufs abgeschlossen.</p><h2>Löhne anpassen</h2>
+<p>Setze <code>xp</code> je Beruf auf eine ganze Zahl von 1 bis 10.000. Gib <code>wage</code> und <code>per-level</code> als Text mit Dezimalpunkt und bis zu zwei Nachkommastellen zwischen 0 und 1.000.000 an. Mit jeweils <code>'0.00'</code> vergibst du nur XP. Der aktuelle Lohn ergibt sich aus Startlohn plus Zuschlag mal (Level minus eins).</p>
+<p>Die <a href="#/berufe">Berufstabelle</a> enthält alle erlaubten Tätigkeiten. Passen mehrere aktive Berufe zur gleichen Aktion, erhält der zuerst beigetretene Beruf den Verdienst. Bei gleichem Beitrittszeitpunkt entscheidet die alphabetische ID. Das Limit <code>jobs.max-active</code> erlaubt 1 bis 100 Berufe.</p>
+<h2>Standarddateien</h2>
+<details><summary>general.yml – Standardwerte</summary><div><pre data-source="paper/src/main/resources/config/general.yml"># MySQL 8.0 oder neuer. Erst Zugangsdaten eintragen und neu starten.
 # Bei fehlender Verbindung bleiben Hilfe, Jobkatalog und Diagnose verfügbar.
 database:
   host: localhost
@@ -697,19 +779,83 @@ database:
 jobs:
   # Eine Absenkung beim Reload entfernt keine bestehenden Mitgliedschaften.
   max-active: 2
-</pre></div></details><details><summary>jobs.yml – Standardwerte</summary><div><pre data-source="paper/src/main/resources/config/jobs.yml"># v0.1.0 verwaltet Berufe und Beitritte; Tätigkeiten zahlen noch kein Geld aus.
-# Stabile IDs verwenden. Umbenennen der ID erzeugt einen anderen Beruf.
+</pre></div></details><details><summary>jobs.yml – Standardwerte</summary><div><pre data-source="paper/src/main/resources/config/jobs.yml"># IDs bleiben beim Umbenennen des Anzeigenamens gleich.
+# Pro Aktion zählt der zuerst beigetretene passende Beruf.
+# Geldwerte als Text in Anführungszeichen, maximal zwei Nachkommastellen.
+# wage gilt auf Level 1, per-level kommt je Aufstieg dazu (bis Level 50).
 jobs:
   woodcutter:
     name: Holzfäller
-    description: Holz sammeln und Wälder bewirtschaften.
+    description: Fälle ungeschälte Stämme oder Netherstiele.
     enabled: true
     activities: [BREAK_LOG]
+    xp: 5
+    wage: &#x27;0.50&#x27;
+    per-level: &#x27;0.02&#x27;
   miner:
     name: Bergarbeiter
-    description: Erze abbauen und unter Tage arbeiten.
+    description: Baue Erze oder antiken Schrott ab.
     enabled: true
     activities: [BREAK_ORE]
+    xp: 10
+    wage: &#x27;1.00&#x27;
+    per-level: &#x27;0.05&#x27;
+  farmer:
+    name: Landwirt
+    description: Ernte ausgewachsene Feldfrüchte.
+    enabled: true
+    activities: [HARVEST]
+    xp: 2
+    wage: &#x27;0.15&#x27;
+    per-level: &#x27;0.01&#x27;
+  fisher:
+    name: Fischer
+    description: Angle Kabeljau, Lachs, Tropen- oder Kugelfische.
+    enabled: true
+    activities: [CATCH_FISH]
+    xp: 15
+    wage: &#x27;1.50&#x27;
+    per-level: &#x27;0.07&#x27;
+  hunter:
+    name: Jäger
+    description: Besiege natürlich erschienene Monster.
+    enabled: true
+    activities: [HUNT]
+    xp: 12
+    wage: &#x27;1.20&#x27;
+    per-level: &#x27;0.06&#x27;
+  breeder:
+    name: Tierzüchter
+    description: Züchte Tiere und erhalte Nachwuchs.
+    enabled: true
+    activities: [BREED]
+    xp: 20
+    wage: &#x27;2.00&#x27;
+    per-level: &#x27;0.10&#x27;
+  shepherd:
+    name: Schäfer
+    description: Schere Schafe mit nachgewachsener Wolle.
+    enabled: true
+    activities: [SHEAR]
+    xp: 6
+    wage: &#x27;0.60&#x27;
+    per-level: &#x27;0.03&#x27;
+  explorer:
+    name: Entdecker
+    description: Betritt zu Fuß neue Gebiete von 512 × 512 Blöcken.
+    enabled: true
+    activities: [EXPLORE]
+    xp: 50
+    wage: &#x27;5.00&#x27;
+    per-level: &#x27;0.25&#x27;
+  treasure:
+    name: Schatzsucher
+    description: Angle seltene Schätze wie Sättel oder verzauberte Bücher.
+    enabled: true
+    activities: [CATCH_TREASURE]
+    xp: 40
+    wage: &#x27;4.00&#x27;
+    per-level: &#x27;0.20&#x27;
 </pre></div></details><details><summary>messages.yml – Standardwerte</summary><div><pre data-source="paper/src/main/resources/config/messages.yml"># MiniMessage-Texte; Platzhalter werden als reiner Text eingesetzt.
 prefix: &#x27;&lt;gold&gt;BetterJobs&lt;/gold&gt; &lt;dark_gray&gt;»&lt;/dark_gray&gt; &#x27;
 standard-kopf: &#x27;&lt;white&gt;&lt;befehl&gt;&lt;/white&gt; &lt;gray&gt;· Befehle · Seite &lt;seite&gt;/&lt;seiten&gt;&lt;/gray&gt;&#x27;
@@ -724,6 +870,15 @@ version: &#x27;&lt;gray&gt;Version: &lt;white&gt;&lt;version&gt;&lt;/white&gt; �
 list-header: &#x27;&lt;gray&gt;Verfügbare Berufe · maximal &lt;limit&gt; gleichzeitig&lt;/gray&gt;&#x27;
 job-line: &#x27;&lt;gold&gt;&lt;name&gt;&lt;/gold&gt; &lt;gray&gt;(&lt;job&gt;) · &lt;description&gt;&lt;/gray&gt;&#x27;
 job-info: &#x27;&lt;gold&gt;&lt;name&gt;&lt;/gold&gt; &lt;gray&gt;(&lt;job&gt;)&lt;newline&gt;&lt;description&gt;&lt;newline&gt;Tätigkeiten: &lt;activities&gt;&lt;newline&gt;Status: &lt;state&gt;&lt;/gray&gt;&#x27;
+activity-break_log: &#x27;Ungeschälte Stämme oder Netherstiele mit Drops abbauen&#x27;
+activity-break_ore: &#x27;Erze oder antiken Schrott mit Drops abbauen&#x27;
+activity-harvest: &#x27;Reifes Getreide, Gemüse, Kakao oder Netherwarzen abbauen&#x27;
+activity-catch_fish: &#x27;Fische mit der Angel fangen&#x27;
+activity-catch_treasure: &#x27;Schätze wie Namensschilder und Sättel angeln&#x27;
+activity-hunt: &#x27;Natürlich erschienene Monster besiegen&#x27;
+activity-breed: &#x27;Tiere züchten&#x27;
+activity-shear: &#x27;Schafe scheren&#x27;
+activity-explore: &#x27;Neue Gebiete von 512 × 512 Blöcken betreten&#x27;
 unknown-job: &#x27;&lt;red&gt;Dieser Beruf ist unbekannt oder deaktiviert: &lt;job&gt;.&lt;/red&gt;&#x27;
 joined: &#x27;&lt;green&gt;Du bist dem Beruf &lt;name&gt; beigetreten.&lt;/green&gt;&#x27;
 already-joined: &#x27;&lt;yellow&gt;Du übst diesen Beruf bereits aus.&lt;/yellow&gt;&#x27;
@@ -733,18 +888,43 @@ not-joined: &#x27;&lt;yellow&gt;Du übst diesen Beruf nicht aus.&lt;/yellow&gt;&
 profile-header: &#x27;&lt;gray&gt;Deine Berufe: &lt;count&gt; · erlaubte Anzahl: &lt;limit&gt;&lt;/gray&gt;&#x27;
 profile-line: &#x27;&lt;gold&gt;&lt;name&gt;&lt;/gold&gt; &lt;gray&gt;(&lt;job&gt;)&lt;/gray&gt;&#x27;
 empty: &#x27;&lt;gray&gt;Keine Einträge vorhanden.&lt;/gray&gt;&#x27;
-foundation: &#x27;&lt;gray&gt;Grundlage v0.1.0: Beitritte werden gespeichert. Tätigkeiten und Auszahlungen folgen.&lt;/gray&gt;&#x27;
+menu-hint: &#x27;&lt;gray&gt;Mit &lt;gold&gt;/jobs menu&lt;/gold&gt; kannst du Berufe wählen und deinen Fortschritt prüfen.&lt;/gray&gt;&#x27;
+reward: &#x27;&lt;gray&gt;Je Aktion &lt;gold&gt;&lt;xp&gt; XP&lt;/gold&gt; · Startlohn &lt;green&gt;&lt;wage&gt;&lt;/green&gt; · je Level +&lt;increase&gt;&lt;/gray&gt;&#x27;
+progress: &#x27;&lt;gray&gt;Level &lt;level&gt; · &lt;xp&gt; XP · &lt;next&gt; · verdient &lt;green&gt;&lt;earned&gt;&lt;/green&gt;&lt;/gray&gt;&#x27;
+wage: &#x27;&lt;gray&gt;Aktueller Lohn je Aktion &lt;green&gt;&lt;wage&gt;&lt;/green&gt;&lt;/gray&gt;&#x27;
+gain: &#x27;&lt;gold&gt;&lt;name&gt;&lt;/gold&gt; &lt;yellow&gt;+&lt;xp&gt; XP&lt;/yellow&gt; &lt;gray&gt;· Level &lt;level&gt; ·&lt;/gray&gt; &lt;green&gt;+&lt;amount&gt; verdient&lt;/green&gt;&#x27;
+level-up: &#x27;&lt;gold&gt;&lt;name&gt; · Level &lt;level&gt; erreicht!&lt;/gold&gt; &lt;gray&gt;Dein neuer Lohn beträgt &lt;green&gt;&lt;wage&gt;&lt;/green&gt; pro Aktion.&lt;/gray&gt;&#x27;
+top-header: &#x27;&lt;gold&gt;&lt;name&gt;&lt;/gold&gt; &lt;gray&gt;· Top 10 nach Erfahrung&lt;/gray&gt;&#x27;
+top-line: &#x27;&lt;yellow&gt;&lt;rank&gt;.&lt;/yellow&gt; &lt;white&gt;&lt;name&gt;&lt;/white&gt; &lt;gray&gt;· Level &lt;level&gt; · &lt;xp&gt; XP&lt;/gray&gt;&#x27;
+payments-header: &#x27;&lt;gray&gt;Deine letzten zehn Sammelbuchungen · Serverzeit&lt;/gray&gt;&#x27;
+payment: &#x27;&lt;gray&gt;&lt;date&gt; · &lt;white&gt;&lt;amount&gt;&lt;/white&gt; · &lt;state&gt; · &lt;id&gt;&lt;/gray&gt;&#x27;
+pending: &#x27;&lt;gray&gt;Offene Sammelbuchungen auf allen Servern: &lt;count&gt;&lt;/gray&gt;&#x27;
+menu-title: &#x27;&lt;dark_gray&gt;Berufe · &lt;count&gt;/&lt;limit&gt; aktiv · Seite &lt;page&gt;&lt;/dark_gray&gt;&#x27;
+menu-job: &#x27;&lt;gold&gt;&lt;name&gt;&lt;/gold&gt; &lt;gray&gt;· &lt;job&gt;&lt;/gray&gt;&#x27;
+menu-description: &#x27;&lt;gray&gt;&lt;description&gt;&lt;/gray&gt;&#x27;
+menu-join: &#x27;&lt;green&gt;Linksklick zum Beitreten&lt;/green&gt;&#x27;
+menu-leave: &#x27;&lt;yellow&gt;Aktiv · Rechtsklick zum Verlassen&lt;/yellow&gt;&#x27;
+menu-inactive: &#x27;&lt;red&gt;Pausiert · Rechtsklick zum Verlassen&lt;/red&gt;&#x27;
+paused: &#x27;&lt;yellow&gt;Dieser Beruf ist pausiert.&lt;/yellow&gt;&#x27;
+menu-previous: &#x27;&lt;gold&gt;Vorherige Seite&lt;/gold&gt;&#x27;
+menu-next: &#x27;&lt;gold&gt;Nächste Seite&lt;/gold&gt;&#x27;
+menu-profile: &#x27;&lt;gold&gt;Mein Profil&lt;/gold&gt;&#x27;
+menu-payments: &#x27;&lt;gold&gt;Meine Auszahlungen&lt;/gold&gt;&#x27;
+menu-top: &#x27;&lt;gray&gt;Umschalt + Linksklick für die Top 10&lt;/gray&gt;&#x27;
 starting: &#x27;&lt;yellow&gt;Die Datenbankverbindung wird gerade vorbereitet.&lt;/yellow&gt;&#x27;
 unavailable: &#x27;&lt;red&gt;Die Datenbank ist nicht bereit. Bitte einen Administrator informieren.&lt;/red&gt;&#x27;
 busy: &#x27;&lt;yellow&gt;Es laufen bereits viele Datenbankaufträge. Bitte gleich erneut versuchen.&lt;/yellow&gt;&#x27;
 storage-error: &#x27;&lt;red&gt;Der Datenbankauftrag ist fehlgeschlagen. Es wurde kein Erfolg bestätigt.&lt;/red&gt;&#x27;
 reloaded: &#x27;&lt;green&gt;Jobkatalog, Texte und Einstellungen wurden neu geladen.&lt;/green&gt;&#x27;
 reload-error: &#x27;&lt;red&gt;Reload abgebrochen. Die bisherigen Werte bleiben aktiv. Details stehen im Serverlog.&lt;/red&gt;&#x27;
-diagnostics: &#x27;&lt;gray&gt;BetterJobs &lt;version&gt;&lt;newline&gt;EconomySystem: &lt;economy&gt;&lt;newline&gt;MySQL: &lt;database&gt;&lt;newline&gt;Berufe: &lt;count&gt; · Limit: &lt;limit&gt;&lt;newline&gt;Auszahlungen: noch nicht implementiert&lt;/gray&gt;&#x27;
+diagnostics: &#x27;&lt;gray&gt;BetterJobs &lt;version&gt;&lt;newline&gt;EconomySystem: &lt;economy&gt;&lt;newline&gt;MySQL: &lt;database&gt;&lt;newline&gt;Berufe: &lt;count&gt; · Limit: &lt;limit&gt;&lt;/gray&gt;&#x27;
 database-ok: &#x27;&lt;green&gt;MySQL-Verbindung erfolgreich geprüft.&lt;/green&gt;&#x27;
 standard-help: &#x27;&lt;gray&gt;• &lt;gold&gt;&lt;befehl&gt;&lt;/gold&gt; – Erlaubte Befehle und ihre Verwendung anzeigen.&lt;/gray&gt;&#x27;
 standard-version: &#x27;&lt;gray&gt;• &lt;gold&gt;&lt;befehl&gt;&lt;/gold&gt; – Installierte Plugin-Version anzeigen.&lt;/gray&gt;&#x27;
 standard-list: &#x27;&lt;gray&gt;• &lt;gold&gt;&lt;befehl&gt;&lt;/gold&gt; – Die freigegebenen Berufe anzeigen.&lt;/gray&gt;&#x27;
+standard-menu: &#x27;&lt;gray&gt;• &lt;gold&gt;&lt;befehl&gt;&lt;/gold&gt; – Berufe im Menü verwalten.&lt;/gray&gt;&#x27;
+standard-top: &#x27;&lt;gray&gt;• &lt;gold&gt;&lt;befehl&gt;&lt;/gold&gt; – Die Top 10 eines Berufs anzeigen.&lt;/gray&gt;&#x27;
+standard-payments: &#x27;&lt;gray&gt;• &lt;gold&gt;&lt;befehl&gt;&lt;/gold&gt; – Deine letzten Auszahlungen prüfen.&lt;/gray&gt;&#x27;
 standard-info: &#x27;&lt;gray&gt;• &lt;gold&gt;&lt;befehl&gt;&lt;/gold&gt; – Einen Beruf und seine Tätigkeiten nachschlagen.&lt;/gray&gt;&#x27;
 standard-join: &#x27;&lt;gray&gt;• &lt;gold&gt;&lt;befehl&gt;&lt;/gold&gt; – Einem freigegebenen Beruf beitreten.&lt;/gray&gt;&#x27;
 standard-leave: &#x27;&lt;gray&gt;• &lt;gold&gt;&lt;befehl&gt;&lt;/gold&gt; – Einen eigenen Beruf verlassen.&lt;/gray&gt;&#x27;
@@ -794,8 +974,15 @@ nachrichten:
 <section class="page" data-id="speicher" data-title="Speicherung und Sicherungen" data-group="Betrieb">
 <h1>Speicherung und Sicherungen</h1>
 
-<p>BetterJobs speichert Jobdaten in seiner MySQL-Datenbank. <code>bj_schema</code> enthält die Schemaversion, <code>bj_players</code> die Spieler-UUIDs und <code>bj_memberships</code> Job-IDs mit Beitrittszeit. Anzeigenamen werden nicht in der Datenbank gespeichert.</p><p>Jede Änderung der Mitgliedschaft läuft in einer Transaktion. Eine Spielersperre schützt das Joblimit auch bei gleichzeitigen Anfragen mehrerer Server. Netzwerkserver müssen dieselben Job-IDs und Limits verwenden. Ein gemeinsames Schema ist nur für dieselbe Jobwelt gedacht.</p><h2>Sichern und wiederherstellen</h2><p>MySQL und <code>plugins/BetterJobs/</code> gemeinsam sichern. Zur Wiederherstellung alle beteiligten Server stoppen, Datenbank und Konfiguration aus demselben Stand zurückspielen und anschließend starten. Das Plugin löscht keine unbekannten Job-IDs. Ein neueres unbekanntes Schema wird abgelehnt.</p><h2>Spätere Auszahlungen</h2><p>v0.1.0 bucht kein Geld. Bevor Tätigkeiten vergütet werden, benötigt BetterJobs ein dauerhaftes Buchungsjournal. Die Economy-API nimmt BigDecimal-Beträge und eindeutige Transaktionskennungen entgegen.</p>
-
+<p>MySQL speichert die Schemaversion in <code>bj_schema</code>, die Spieler-UUIDs in <code>bj_players</code> und die aktiven Berufe mit Beitrittszeit in <code>bj_memberships</code>. Eine Spielersperre schützt das Joblimit und Fortschrittsänderungen auch bei parallelen Anfragen. Verwende auf allen beteiligten Servern dieselben Job-IDs, Löhne, Limits und denselben EconomySystem-Datenbestand.</p>
+<p><code>bj_progress</code> enthält je Spieler und Beruf den letzten Spielernamen, XP und den gesamten Verdienst einschließlich offener Beträge. <code>bj_regions</code> merkt sich entdeckte Gebiete. Diese Daten bleiben beim Austritt erhalten.</p>
+<h2>Vom Abbau zur Auszahlung</h2>
+<ol><li>BetterJobs sammelt Aktionen bis zu 100 Ticks. Abmelden, ein eigener Datenbankbefehl oder ein erfolgreicher Reload stoßen das Speichern früher an. Bei einem Absturz oder Speicherfehler können noch ungespeicherte Aktionen verloren gehen.</li>
+<li>Eine Transaktion speichert Fortschritt, neue Gebiete und den gemeinsamen positiven Lohn mit einer eindeutigen Kennung in <code>bj_payouts</code>. Erst danach zeigt die Aktionsleiste den Verdienst.</li>
+<li>BetterJobs reserviert bis zu 16 fällige Buchungen je Durchlauf. EconomySystem erhält die gespeicherte Kennung, UUID, den Namen und Betrag. Eine Bestätigung oder Duplikatmeldung schließt den Anspruch ab.</li>
+<li>Bei einem Fehler bleibt die Buchung offen. Nach 15 Sekunden ohne Antwort gilt das Ergebnis als unklar. Der nächste Versuch erfolgt nach 30 Sekunden, bei weiteren Fehlern mit wachsendem Abstand bis zu einer Stunde. Nach einem Absturz läuft die Reservierung nach 60 Sekunden ab. Jede Wiederholung verwendet dieselbe Kennung, auch ohne angemeldeten Spieler.</li></ol>
+<h2>Sichern und wiederherstellen</h2>
+<p>Stoppe alle beteiligten Server und sichere BetterJobs, EconomySystem, die Welten mit den Blockmarkierungen und die Konfiguration gemeinsam. Stelle alle Bestandteile aus demselben Zeitpunkt wieder her. Lösche keine offenen Buchungen und löse keine zusätzliche manuelle Auszahlung aus. Prüfe das Wachstum des Buchungsjournals regelmäßig. BetterJobs behält bestätigte Einträge.</p>
 </section>
 
 <section class="page" data-id="betrieb" data-title="Betrieb und Updates" data-group="Betrieb">
@@ -805,33 +992,45 @@ nachrichten:
 
 </section>
 
-<section class="page" data-id="changelog" data-title="Changelog" data-group="Betrieb">
+<section class="page" id="changelogVersions" data-id="changelog" data-title="Changelog" data-group="Betrieb">
 <h1>Changelog</h1>
 
-<h2>v0.1.0</h2><p><time datetime="2026-12-03">03.12.2026</time></p><ul><li>Erste Grundlage für BetterJobs auf Paper/Purpur 26.3 mit Java 25.</li><li>Konfigurierbarer Jobkatalog mit Holzfäller und Bergarbeiter; standardmäßig zwei gleichzeitige Berufe.</li><li>MySQL-Mitgliedschaften mit transaktionalem Joblimit, Beitritt, Austritt und Profil.</li><li>Direkte Anbindung an die öffentliche EconomySystem-API; noch keine automatischen Auszahlungen.</li><li>Verwaltungsbefehle, geprüfter Reload, Diagnose und bestätigter Updater.</li><li>Build-, Release- und Offline-Handbuchvorlage aus PunishSystem übernommen.</li></ul><p>Ersteinrichtung: MySQL-Zugangsdaten eintragen und den Server neu starten. Tätigkeitswertung, Erfahrung, Level, Erkundung und Funde folgen in späteren Entwicklungsschritten.</p>
+<div class="command-tools" role="search" aria-label="Versionen filtern"><label for="changelogFilter">Versionen filtern</label><div class="command-filter-row"><input id="changelogFilter" type="search" placeholder="Name, Stichwort oder Version" autocomplete="off" spellcheck="false" aria-controls="changelogVersions" aria-describedby="changelogFilterHint"><button type="button" id="changelogReset">Zurücksetzen</button></div><p id="changelogFilterHint">Mehrere Wörter grenzen die Treffer ein.</p><p id="changelogCount" role="status"></p></div><p id="changelogEmpty" class="empty" hidden>Keine passenden Treffer. Filter zurücksetzen.</p>
+<h2 class="cl-entry" data-anchor="v0-2-0" data-cats="bedienung speicher sicherheit update"><span class="cl-ver">v0.2.0</span> <span class="cl-title">Neun Berufe mit Leveln und Lohn</span></h2>
+<p><time datetime="2026-12-11">11.12.2026</time></p>
+<ul>
+<li>Wähle zwischen Holzfäller, Bergarbeiter, Landwirt, Fischer, Jäger, Tierzüchter, Schäfer, Entdecker und Schatzsucher.</li>
+<li>Verwalte Berufe mit <code>/jobs menu</code>. <code>/jobs profile</code> zeigt deinen Fortschritt, <code>/jobs top miner</code> die Rangliste der Bergarbeiter und <code>/jobs payments</code> deine letzten zehn Buchungen.</li>
+<li>Konfiguriere XP, Startlohn und Zuschlag bis Level 50 je Beruf. XP und Verdienst bleiben beim Wechsel erhalten.</li>
+<li>BetterJobs markiert platzierte Stämme und Erze, zählt neue Gebiete einmalig und speichert den Lohn vor der Auszahlung an EconomySystem mit einer dauerhaften Kennung.</li>
+</ul>
+<p><strong>Update von v0.1.0</strong></p>
+<p>Stoppe alle beteiligten Server und sichere MySQL, EconomySystem, Welten und Plugin-Daten gemeinsam. Ersetze die Paper-JAR auf allen Servern. Paper/Purpur 26.3, Java 25, MySQL ab 8.0 und EconomySystem mit öffentlicher EconomyApi bleiben erforderlich.</p>
+<p>Prüfe vor dem Start die Löhne. Deine <code>jobs.yml</code> bleibt erhalten. Ergänze die sieben weiteren Berufe aus der Standarddatei im Handbuch. Ohne neue Felder erhält <code>miner</code> 10 XP, 1,00 Startlohn und 0,05 je Level. Andere IDs erhalten 5 XP, 0,50 und 0,02. Der erste Start erweitert das Schema auf Version 2 und behält Mitgliedschaften. Prüfe anschließend <code>/betterjobs diagnostics</code> und <code>/jobs list</code>.</p>
+<h2 class="cl-entry" data-anchor="v0-1-0" data-cats="speicher bedienung"><span class="cl-ver">v0.1.0</span> <span class="cl-title">Berufswahl und MySQL</span></h2><p><time datetime="2026-12-03">03.12.2026</time></p><ul><li>Erste Grundlage für BetterJobs auf Paper/Purpur 26.3 mit Java 25.</li><li>Konfigurierbarer Jobkatalog mit Holzfäller und Bergarbeiter; standardmäßig zwei gleichzeitige Berufe.</li><li>MySQL-Mitgliedschaften mit transaktionalem Joblimit, Beitritt, Austritt und Profil.</li><li>Direkte Anbindung an die öffentliche EconomySystem-API; noch keine automatischen Auszahlungen.</li><li>Verwaltungsbefehle, geprüfter Reload, Diagnose und bestätigter Updater.</li><li>Build-, Release- und Offline-Handbuchvorlage aus PunishSystem übernommen.</li></ul><p>Ersteinrichtung: MySQL-Zugangsdaten eintragen und den Server neu starten. Tätigkeitswertung, Erfahrung, Level, Erkundung und Funde folgen in späteren Entwicklungsschritten.</p>
 
 </section>
 
 <section class="page" data-id="fehlerbehebung" data-title="Fehlerbehebung" data-group="Hilfe">
 <h1>Fehlerbehebung</h1>
 
-<h2>EconomySystem fehlt oder ist inkompatibel</h2><p>Eine zur Serverversion passende EconomySystem-JAR mit öffentlicher EconomyApi installieren und normal neu starten. Vault ersetzt diese direkte Anbindung nicht. Bei einer inkompatiblen Service-API deaktiviert sich BetterJobs mit einem Fehler im Log.</p><h2>MySQL ist nicht bereit</h2><p><code>/betterjobs diagnostics</code> und den Serverlog prüfen. Host, Port, Datenbank, Nutzerrechte und TLS-Zertifikat kontrollieren. Nach einer Änderung der Verbindung den Server neu starten.</p><h2>Joblimit erreicht</h2><p><code>/jobs profile</code> zeigt alle gespeicherten Berufe, einschließlich inzwischen entfernter Definitionen. Mit <code>/jobs leave ID</code> einen Platz freigeben.</p><h2>Kein Geld nach Tätigkeiten</h2><p>v0.1.0 speichert Mitgliedschaften und bietet den technischen Unterbau. Tätigkeiten lösen noch keine Vergütung aus.</p><h2>Reload abgelehnt</h2><p>Den genannten Konfigurationsfehler im Serverlog beheben. Bis zum erfolgreichen Reload bleibt die bisherige Konfiguration aktiv.</p>
+<h2>EconomySystem fehlt oder ist inkompatibel</h2><p>Eine zur Serverversion passende EconomySystem-JAR mit öffentlicher EconomyApi installieren und normal neu starten. Vault ersetzt diese direkte Anbindung nicht. Bei einer inkompatiblen Service-API deaktiviert sich BetterJobs mit einem Fehler im Log.</p><h2>MySQL ist nicht bereit</h2><p><code>/betterjobs diagnostics</code> und den Serverlog prüfen. Host, Port, Datenbank, Nutzerrechte und TLS-Zertifikat kontrollieren. Nach einer Änderung der Verbindung den Server neu starten.</p><h2>Joblimit erreicht</h2><p><code>/jobs profile</code> zeigt alle gespeicherten Berufe, einschließlich inzwischen entfernter Definitionen. Mit <code>/jobs leave ID</code> einen Platz freigeben.</p><h2>Kein Geld nach Tätigkeiten</h2><p>Prüfe Mitgliedschaft, Überlebensmodus und die <a href="#/berufe">Wertungsregeln</a>. Vergleiche <code>/jobs profile</code> mit <code>/jobs payments</code>. Steht eine Buchung auf „offen“, prüfe Kontolimit und EconomySystem. Die Kennung hilft beim Abgleich mit dem Serverlog. BetterJobs wiederholt die Buchung automatisch.</p><h2>Nur zwei Berufe sichtbar</h2><p>Die frühere <code>jobs.yml</code> enthält zwei Einträge. Ergänze die gewünschten Abschnitte unter <code>jobs</code> aus der <a href="#/config-uebersicht">Standarddatei</a> und lade die Konfiguration neu.</p><h2>Reload abgelehnt</h2><p>Den genannten Konfigurationsfehler im Serverlog beheben. Bis zum erfolgreichen Reload bleibt die bisherige Konfiguration aktiv.</p>
 
 </section>
 
 <section class="page" data-id="faq" data-title="Häufige Fragen" data-group="Hilfe">
 <h1>Häufige Fragen</h1>
 
-<details><summary>Kann ich schon Geld verdienen?</summary><div><p>In v0.1.0 noch nicht. Zuerst werden Holzfäller und Bergarbeiter um Tätigkeitswertung und Vergütung ergänzt.</p></div></details><details><summary>Wie viele Berufe kann ein Spieler wählen?</summary><div><p>Standardmäßig zwei. <code>jobs.max-active</code> in general.yml steuert das Limit. Eine Absenkung entfernt keine bestehenden Berufe.</p></div></details><details><summary>Funktioniert das Plugin ohne MySQL?</summary><div><p>Hilfe, Katalog und Verwaltungsdiagnose funktionieren. Mitgliedschaften benötigen MySQL.</p></div></details><details><summary>Werden platzierte Blöcke oder Reisen schon gewertet?</summary><div><p>Es werden noch keine Ingame-Tätigkeiten gewertet. Missbrauchsschutz und Regeln werden vor den ersten Belohnungen ergänzt.</p></div></details><details><summary>Funktioniert das Plugin offline?</summary><div><p>Das Handbuch funktioniert vollständig offline. Der Server benötigt seine MySQL-Verbindung; Update-Abfragen benötigen Internet.</p></div></details>
+<details><summary>Was passiert beim Berufswechsel?</summary><div><p>Du kannst jederzeit zurückkehren. Dein Fortschritt bleibt an die Job-ID gebunden. Ausstehende Beträge werden auch nach dem Austritt bearbeitet.</p></div></details><details><summary>Wie viele Berufe kann ein Spieler wählen?</summary><div><p>Standardmäßig zwei. <code>jobs.max-active</code> in general.yml steuert das Limit. Eine Absenkung entfernt keine bestehenden Berufe.</p></div></details><details><summary>Funktioniert das Plugin ohne MySQL?</summary><div><p>Hilfe, Katalog und Verwaltungsdiagnose funktionieren. Mitgliedschaften benötigen MySQL.</p></div></details><details><summary>Kann ich gesetzte Erze wiederholt abbauen?</summary><div><p>Für markierte platzierte Erze erhältst du keine XP und keinen Lohn. Bereits vor der Installation gesetzte Blöcke haben keine Markierung.</p></div></details><details><summary>Funktioniert das Plugin offline?</summary><div><p>Das Handbuch funktioniert vollständig offline. Der Server benötigt seine MySQL-Verbindung; Update-Abfragen benötigen Internet.</p></div></details>
 
 </section>
 
 <!-- SHARED:development-guide -->
 <section class="page" data-id="projektstandard" data-title="Entwicklung" data-group="Projekt">
 <h1>Entwicklung</h1>
-<p><code>common/</code> enthält die Logik ohne Server-API. Die Plattformmodule binden sie an den jeweiligen Server an. Alle Module stehen in <code>pom.xml</code>; <code>scripts/project.json</code> nennt die Module, deren JARs veröffentlicht werden. Fachlich benötigte Zusatzmodule bleiben Teil des jeweiligen Projekts.</p>
-<h2 data-anchor="verbindliche-ablage">Die wichtigsten Dateien</h2>
-<p>Das Offline-Handbuch liegt in <code>docs/index.html</code>. Unter <code>scripts/</code> stehen die Werkzeuge; <code>scripts/project.json</code> nennt Projekt, Repository und Release-Module. <code>target/</code>, <code>dist/</code> und <code>.tools/</code> sind lokale Ausgaben. Auch <code>AGENTS.md</code> bleibt lokal.</p>
+<p><code>common/</code> enthält die Logik ohne Server-API. Die Plattformmodule binden sie an den jeweiligen Server an. Alle Module stehen in <code>pom.xml</code>; <code>scripts/project.json</code> nennt die Module, deren JARs veröffentlicht werden. Zusätzliche Module, die nur ein Projekt braucht, bleiben dort.</p>
+<h2 data-anchor="verbindliche-ablage">Ablage und Werkzeuge</h2>
+<p>Das Offline-Handbuch liegt in <code>docs/index.html</code>. Unter <code>scripts/</code> stehen die Werkzeuge; <code>scripts/project.json</code> nennt Projekt, Repository und Release-Module. <code>target/</code>, <code>dist/</code> und <code>.tools/</code> sind lokal und werden nicht versioniert. Auch <code>AGENTS.md</code> bleibt lokal.</p>
 <h2 data-anchor="build-und-pruefung">Bauen</h2>
 <p>Du brauchst JDK 25 oder neuer und Python ab 3.10. Unter Windows startet dieser Befehl alle Prüfungen und baut sämtliche Module:</p>
 <pre data-lang="shell">build_all_jars.bat nobump ci</pre>
@@ -842,16 +1041,16 @@ python scripts/check-docs.py
 python -m unittest discover -s scripts -p test_project_tools.py
 mvn -B -ntp clean verify
 python scripts/prepare-release.py</pre>
-<p>Die fertigen JARs, das Quellarchiv und <code>SHA256SUMS.txt</code> liegen danach in <code>dist/</code>. Der Bytecode zielt auf Java 21. Die moderne Paper-Variante braucht trotzdem Java 25, weil der Server das voraussetzt.</p>
+<p>Die fertigen JARs, das Quellarchiv und <code>SHA256SUMS.txt</code> liegen danach in <code>dist/</code>. Der Bytecode zielt auf Java 21. Die Bridge für Paper 26.1 braucht Java 25, weil Paper 26.1 Java 25 voraussetzt.</p>
 <h2 data-anchor="versionen-und-releases">Eine Version veröffentlichen</h2>
-<p>Ein Build ändert keine Versionsnummer. Für Fehlerkorrekturen und kleine Erweiterungen erhöhen wir Patch, für größere Funktionspakete Minor. Jede Plugin-Reihe behält ihre Hauptnummer. Reine Dokumentations- und Werkzeugpflege braucht keinen Plugin-Release.</p>
+<p>Ein Build ändert keine Versionsnummer. Für Fehlerkorrekturen und kleine Erweiterungen erhöhst du Patch, für größere Funktionspakete Minor. Jedes Plugin behält seine Hauptnummer. Reine Dokumentations- und Werkzeugpflege braucht keinen Plugin-Release.</p>
 <pre data-lang="shell">powershell -NoProfile -ExecutionPolicy Bypass -File scripts/bump-build.ps1 -Increment patch</pre>
-<p>Danach README, Handbuch und Changelog aktualisieren, vollständig bauen und den Commit nach <code>main</code> pushen. Wenn Build auf Windows und Linux sowie Pages für diesen Commit erfolgreich sind, genau diesen Stand als <code>vMajor.Minor.Patch</code> taggen. GitHub Actions veröffentlicht die JARs und Prüfsummen. Abschließend die Downloads und ihre Metadaten prüfen. Veröffentlichte Versionen werden nicht nachträglich ersetzt.</p>
+<p>Aktualisiere danach README, Handbuch und Changelog, baue vollständig und pushe den Commit nach <code>main</code>. Wenn Build auf Windows und Linux sowie Pages für diesen Commit erfolgreich sind, taggst du genau diesen Stand als <code>vMajor.Minor.Patch</code>. GitHub Actions veröffentlicht die JARs und Prüfsummen. Prüfe abschließend die Downloads und ihre Metadaten. Veröffentlichte Versionen werden nicht nachträglich ersetzt.</p>
 <h2 data-anchor="gemeinsamen-standard-pflegen">Die gemeinsame Vorlage pflegen</h2>
-<p>Werkzeuge und Handbuchoberfläche zuerst in PunishSystem ändern. <code>python scripts/sync-standard.py --check</code> zeigt Abweichungen in der gemeinsamen Ablage; <code>--write</code> überträgt die Vorlage. Die gemeinsame Oberfläche und markierte Textbausteine werden identisch übertragen. Plugin-Inhalte, Plattformmodule, Lizenzbedingungen und Versionsnummern bleiben projektspezifisch.</p>
-<p>Die sieben eigenständigen Paper-Plugins verwenden <code>/plugin unterbefehl</code> mit <code>help [Seite]</code>, <code>version</code>, <code>reload</code>, <code>diagnostics</code> und <code>update</code>. PunishSystem behält seine eigenständigen Verwaltungsbefehle, weil <code>/punish</code> Strafvorlagen vorschlägt. Bypässe und Schutzumgehungen gehören nicht in die Verwaltungsbündel.</p>
-<p>Der Abschnitt <code>commands</code> in <code>scripts/project.json</code> beschreibt Namen, Syntax, Rechte, Spielerpflicht und Weiterleitungen der Paper-Plugins. Gemeinsame Java-Vorlagen liegen unter <code>scripts/templates/</code>. <code>sync-standard.py --write</code> überträgt sie und erzeugt den Befehlsindex sowie die README-Einstiege. <code>check-standard.py</code> prüft auch diese Quellen, Rechte, Hilfetexte und Übersichten. Fachlogik und Plattformanbindungen bleiben in den eigenen Modulen.</p>
-<h2 data-anchor="grenzen-der-automatischen-pruefung">Was der Build prüft</h2>
+<p>Werkzeuge und Handbuchoberfläche änderst du zuerst in PunishSystem. <code>python scripts/sync-standard.py --check</code> zeigt Abweichungen der anderen Projekte zur Vorlage; <code>--write</code> überträgt die Vorlage. Die gemeinsame Oberfläche und markierte Textbausteine werden identisch übertragen. Plugin-Inhalte, Plattformmodule, Lizenzbedingungen und Versionsnummern bleiben projektspezifisch.</p>
+<p>Die übrigen Paper-Plugins der Familie verwalten sich über ihren Hauptbefehl mit <code>help [Seite]</code>, <code>version</code>, <code>reload</code>, <code>diagnostics</code> und <code>update</code>. PunishSystem behält seine eigenständigen Verwaltungsbefehle, weil <code>/punish</code> Strafvorlagen ausführt. Bypässe und Schutzumgehungen gehören nicht in die Verwaltungsbündel.</p>
+<p>Bei den übrigen Paper-Plugins der Familie beschreibt der Abschnitt <code>commands</code> in <code>scripts/project.json</code> Namen, Syntax, Rechte, Spielerpflicht und Weiterleitungen. PunishSystem hat keinen solchen Abschnitt; seine Verwaltungsbefehle pflegt es direkt. Gemeinsame Java-Vorlagen liegen unter <code>scripts/templates/</code>. Bei Plugins mit Befehlsvertrag überträgt <code>sync-standard.py --write</code> sie und erzeugt den Befehlsindex sowie die README-Einstiege. Bei diesen Plugins prüft <code>check-standard.py</code> auch Quellen, Rechte, Hilfetexte und Übersichten. Fachlogik und Plattformanbindungen bleiben in den eigenen Modulen.</p>
+<h2 data-anchor="grenzen-der-automatischen-pruefung">Grenzen der automatischen Prüfung</h2>
 <p>Der Build prüft Quellen, Tests, Handbuchlinks und fertige Archive. Das ist kein Spielertest: Das Zusammenspiel mit deinen Plugins, vorhandenen Welten und Clients muss auf einem getrennten Server geprüft werden. Die Werkzeuge installieren nichts auf einem laufenden Server.</p>
 </section>
 <!-- /SHARED:development-guide -->
@@ -1357,8 +1556,39 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   var toc = $('#toc');
   var tocItems = [];
   var tocLinks = null, tocMarker = null, tocActive = null;
+  var CHANGELOG_CATS = [
+    { id: 'alle', label: 'Alle' },
+    { id: 'speicher', label: 'Speicher' },
+    { id: 'netzwerk', label: 'Tunnel & Sync' },
+    { id: 'sicherheit', label: 'Schutz' },
+    { id: 'chatfilter', label: 'Chatfilter' },
+    { id: 'bedienung', label: 'Bedienung' },
+    { id: 'update', label: 'Updates' },
+    { id: 'stabilitaet', label: 'Stabilität' }
+  ];
+  var changelogCat = 'alle';
+  function changelogCatLabel(id) {
+    for (var i = 0; i < CHANGELOG_CATS.length; i++) {
+      if (CHANGELOG_CATS[i].id === id) return CHANGELOG_CATS[i].label;
+    }
+    return id;
+  }
+  function changelogCatCount(id) {
+    if (typeof changelogEntries === 'undefined' || !changelogEntries) return 0;
+    if (id === 'alle') return changelogEntries.length;
+    return changelogEntries.filter(function (entry) { return entry.cats.indexOf(id) >= 0; }).length;
+  }
+  function changelogControls() {
+    var html = '<div class="toc-filter"><div class="toc-cats-label">Kategorien</div><div class="toc-cats" role="group" aria-label="Changelog nach Kategorie filtern">';
+    CHANGELOG_CATS.forEach(function (cat) {
+      html += '<button type="button" class="toc-cat" data-cl-cat="' + cat.id + '" aria-controls="changelogVersions" aria-pressed="' +
+        (changelogCat === cat.id) + '">' + esc(cat.label) + ' <b>' + changelogCatCount(cat.id) + '</b></button>';
+    });
+    return html + '</div></div>';
+  }
   function buildToc(p) {
     tocItems = [];
+    var isChangelog = p.id === 'changelog';
     var html = '';
     $$('[data-anchor]', p.el).forEach(function (el) {
       if (el.hidden) return;
@@ -1367,25 +1597,76 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       var isDetail = tag === 'DETAILS';
       if (tag !== 'H2' && tag !== 'H3' && !isCard && !isDetail) return;
       if (tag === 'H3' && el.closest('.cmd-card')) return;
+      if (isChangelog && (isDetail || (tag === 'H3' && !el.classList.contains('cl-toc-sub')))) return;
       var text = isCard ? el.getAttribute('data-cmd') : isDetail ? $('summary', el).textContent.trim() : h2Title(el);
       var a = el.getAttribute('data-anchor');
-      tocItems.push({ el: el, a: a });
-      html += '<a href="#/' + p.id + '/' + escAttr(a) + '" data-a="' + escAttr(a) + '" class="' + (tag === 'H2' ? '' : 'l3') + (isCard ? ' cmd' : '') + '">' + esc(text) + '</a>';
+      if (isChangelog) {
+        if (tag === 'H3') {
+          var parent = el.previousElementSibling;
+          while (parent && parent.tagName !== 'H2') parent = parent.previousElementSibling;
+          var parentText = parent ? h2Title(parent) : '';
+          var parentVer = parentText.match(/^v\d+\.\d+\.\d+/);
+          var parentTitle = parent ? $('.cl-title', parent) : null;
+          tocItems.push({
+            el: el,
+            a: a,
+            ver: parentVer ? parentVer[0] : '',
+            summary: parentTitle ? parentTitle.textContent.trim() : '',
+            sub: true,
+            text: text
+          });
+        } else {
+          var version = text.match(/^v\d+\.\d+\.\d+/);
+          var summaryEl = $('.cl-title', el);
+          tocItems.push({
+            el: el,
+            a: a,
+            ver: version ? version[0] : '',
+            summary: summaryEl ? summaryEl.textContent.trim() : text,
+            text: text
+          });
+        }
+      } else {
+        tocItems.push({ el: el, a: a });
+        html += '<a href="#/' + p.id + '/' + escAttr(a) + '" data-a="' + escAttr(a) + '" class="' + (tag === 'H2' ? '' : 'l3') + (isCard ? ' cmd' : '') + '">' + esc(text) + '</a>';
+      }
     });
-    toc.innerHTML = tocItems.length > 1
-      ? '<h2>Auf dieser Seite</h2><div class="toc-links">' + html + '<span class="toc-marker" aria-hidden="true"></span></div>'
+    var tocHtml = html;
+    if (isChangelog) {
+      var series = {}, order = [];
+      tocItems.forEach(function (item) {
+        var match = item.ver.match(/^v(\d+\.\d+)/);
+        var key = match ? match[1] : 'Weitere';
+        if (!series[key]) { series[key] = []; order.push(key); }
+        var href = '#/' + p.id + '/' + escAttr(item.a);
+        series[key].push(item.sub
+          ? '<a href="' + href + '" data-a="' + escAttr(item.a) + '" class="cl-toc cl-toc-sub"><span class="cl-toc-subt">' + esc(item.text) + '</span></a>'
+          : '<a href="' + href + '" data-a="' + escAttr(item.a) +
+            '" class="cl-toc"><span class="cl-toc-ver">' + esc(item.ver || 'Version') + '</span>' +
+            '<span class="cl-toc-sum">' + esc(item.summary) + '</span></a>');
+      });
+      tocHtml = order.map(function (key) {
+        return '<div class="toc-series"><span class="toc-series-label">' + esc(key) + '</span>' + series[key].join('') + '</div>';
+      }).join('');
+    }
+    var controls = isChangelog ? changelogControls() : '';
+    toc.innerHTML = (isChangelog || tocItems.length > 1)
+      ? '<h2>' + (isChangelog ? 'Changelog' : 'Auf dieser Seite') + '</h2>' + controls +
+        '<div class="toc-links">' + tocHtml + '<span class="toc-marker" aria-hidden="true"></span></div>'
       : '';
     var localToc = $('.page-toc', p.el);
-    if (!localToc && tocItems.length > 1) {
+    if (!localToc && (isChangelog || tocItems.length > 1)) {
       localToc = document.createElement('details');
       localToc.className = 'page-toc';
-      localToc.innerHTML = '<summary>Auf dieser Seite</summary><div><nav aria-label="Abschnitte dieser Seite">' + html + '</nav></div>';
+      localToc.innerHTML = '<summary>Auf dieser Seite</summary><div><div class="page-toc-controls"></div><nav aria-label="Abschnitte dieser Seite"></nav></div>';
       var intro = $('.hero', p.el) || $('.lead', p.el) || $('h1', p.el);
       intro.insertAdjacentElement('afterend', localToc);
     }
     if (localToc) {
-      localToc.hidden = tocItems.length < 2;
-      $('nav', localToc).innerHTML = html;
+      localToc.hidden = isChangelog ? false : tocItems.length < 2;
+      $('summary', localToc).textContent = isChangelog ? 'Changelog filtern und springen' : 'Auf dieser Seite';
+      $('.page-toc-controls', localToc).innerHTML = controls;
+      $('nav', localToc).innerHTML = tocHtml;
     }
     tocLinks = $('.toc-links', toc);
     tocMarker = $('.toc-marker', toc);
@@ -1424,8 +1705,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     tocMarker.style.setProperty('--marker-top', offset + 'px');
     tocMarker.style.setProperty('--marker-height', height + 'px');
     var t = tocLinks.offsetTop + offset, top = toc.scrollTop, h = toc.clientHeight;
-    if (changed && (t < top + 40 || t + height > top + h - 40)) {
-      toc.scrollTo({ top: Math.max(0, t - h / 3), behavior: motion.matches ? 'smooth' : 'auto' });
+    var sticky = ($('.toc-filter', toc) || { offsetHeight: 0 }).offsetHeight;
+    if (changed && (t < top + sticky + 40 || t + height > top + h - 40)) {
+      toc.scrollTo({ top: Math.max(0, sticky ? t - sticky - 40 : t - h / 3), behavior: motion.matches ? 'smooth' : 'auto' });
     }
   }
   var requestSpy = onScrollRaf(spy);
@@ -1458,6 +1740,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     lockAnchor = null;
     if (target) {
       if (p.id === 'changelog' && target.hidden) {
+        changelogCat = 'alle';
         $('#changelogFilter').value = '';
         $('#changelogFilter').dispatchEvent(new Event('input'));
       }
@@ -1598,21 +1881,28 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function buildIndex() {
     if (index.length) return index;
     pages.forEach(function (p) {
-      var intro = { kind: 'page', page: p, anchor: '', title: p.title, text: '' };
+      var intro = { kind: 'page', page: p, anchor: '', title: p.title, text: '', headText: '' };
       var sec = intro;
       index.push(intro);
       Array.prototype.forEach.call(p.el.children, function (ch) {
         if (ch.classList.contains('crumb') || ch.classList.contains('pager') || ch.classList.contains('page-toc') || ch.classList.contains('command-tools') || ch.id === 'commandEmpty' || ch.id === 'changelogEmpty') return;
         if (ch.tagName === 'H2') {
-          sec = { kind: 'sec', page: p, anchor: ch.getAttribute('data-anchor'), title: h2Title(ch), text: '' };
+          sec = { kind: 'sec', page: p, anchor: ch.getAttribute('data-anchor'), title: h2Title(ch), text: '', headText: '' };
           index.push(sec);
         } else if (ch.classList.contains('cmd-card')) {
           index.push({ kind: 'cmd', page: p, anchor: ch.getAttribute('data-anchor'), title: ch.getAttribute('data-cmd') + ' ' + (ch.getAttribute('data-alias') || ''), text: (ch.getAttribute('data-perm') || '') + ' ' + plain(ch) });
         } else if (ch.tagName === 'DETAILS') {
+          if (ch.classList.contains('cl-details')) {
+            sec.text += ' ' + plain(ch);
+            if (ch.getAttribute('data-anchor')) sec.detailAnchor = ch.getAttribute('data-anchor');
+            return;
+          }
           var sm = $('summary', ch);
           index.push({ kind: 'faq', page: p, anchor: ch.getAttribute('data-anchor'), title: sm ? sm.textContent.trim() : '', text: plain(ch) });
         } else {
-          sec.text += ' ' + plain(ch);
+          var chunk = plain(ch);
+          sec.text += ' ' + chunk;
+          sec.headText += ' ' + chunk;
         }
       });
     });
@@ -1620,6 +1910,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       e.text = e.text.replace(/#\s/g, ' ').trim();
       e.titleL = searchText(e.title);
       e.textL = searchText(e.text);
+      e.headL = searchText(e.title + ' ' + (e.headText || ''));
     });
     return index;
   }
@@ -1690,7 +1981,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           var start = Math.max(0, pos - 50);
           snip = (start > 0 ? '… ' : '') + e.text.slice(start, start + 150) + (start + 150 < e.text.length ? ' …' : '');
         }
-        var href = '#/' + e.page.id + (e.anchor ? '/' + e.anchor : '');
+        var anchor = e.anchor;
+        if (e.detailAnchor && toks.some(function (k) { return e.headL.indexOf(k) < 0; })) anchor = e.detailAnchor;
+        var href = '#/' + e.page.id + (anchor ? '/' + anchor : '');
         var top = e.kind === 'page' ? e.page.group : e.page.title;
         html += '<a href="' + href + '" role="option"><small>' + esc(top) + '</small>' + hl(e.title, toks) +
           (snip ? '<span class="sn">' + hl(snip, toks) + '</span>' : '') + '</a>';
@@ -1800,34 +2093,94 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     for (var node = heading.nextElementSibling; node && node.tagName !== 'H2' && !node.classList.contains('pager'); node = node.nextElementSibling) {
       nodes.push(node);
     }
-    return { nodes: nodes, text: searchText(nodes.map(plain).join(' '), true) };
+    var details = nodes.filter(function (node) { return node.classList.contains('cl-details'); });
+    var summaryText = searchText(nodes.map(function (node) {
+      if (!node.classList.contains('cl-details')) return plain(node);
+      var summary = $('summary', node);
+      return summary ? summary.textContent : '';
+    }).join(' '), true);
+    return {
+      nodes: nodes,
+      details: details,
+      cats: (heading.getAttribute('data-cats') || '').split(/\s+/).filter(Boolean),
+      text: searchText(nodes.map(plain).join(' '), true),
+      summaryText: summaryText
+    };
   });
   (function () {
     var field = $('#changelogFilter');
     if (!field) return;
-    function filterChangelog() {
+    function filterChangelog(scrollToResults) {
+      var focusedCat = document.activeElement && document.activeElement.getAttribute('data-cl-cat');
       var tokens = searchText(field.value, true).split(/\s+/).filter(Boolean);
-      var count = 0;
+      var count = 0, autoDetail = null;
       changelogEntries.forEach(function (entry) {
-        var matches = tokens.every(function (token) { return entry.text.indexOf(token) >= 0; });
+        var inCategory = changelogCat === 'alle' || entry.cats.indexOf(changelogCat) >= 0;
+        var matches = inCategory && tokens.every(function (token) { return entry.text.indexOf(token) >= 0; });
         entry.nodes.forEach(function (node) { node.hidden = !matches; });
+        var onlyDetails = matches && tokens.length > 0 && tokens.some(function (token) {
+          return entry.summaryText.indexOf(token) < 0;
+        });
+        if (onlyDetails && !autoDetail) autoDetail = entry.details[0] || null;
         if (matches) count++;
       });
-      $('#changelogCount').textContent = count + ' von ' + changelogEntries.length + ' Versionen';
+      changelogEntries.forEach(function (entry) {
+        entry.details.forEach(function (detail) {
+          if (detail === autoDetail) {
+            if (!detail.open) {
+              detail.open = true;
+              detail.setAttribute('data-search-opened', '1');
+            }
+          } else if (detail.hasAttribute('data-search-opened')) {
+            detail.open = false;
+            detail.removeAttribute('data-search-opened');
+          }
+        });
+      });
+      var catNote = changelogCat === 'alle' ? '' : ' · ' + changelogCatLabel(changelogCat);
+      $('#changelogCount').textContent = count + ' von ' + changelogEntries.length + ' Versionen' + catNote;
       $('#changelogEmpty').hidden = count !== 0;
       if (current && current.id === 'changelog') {
         lockAnchor = null;
         buildToc(current);
         requestSpy();
+        if (focusedCat) {
+          var target = $$('[data-cl-cat="' + focusedCat + '"]').filter(function (button) {
+            return button.offsetParent !== null;
+          })[0];
+          if (target) target.focus();
+        }
+        if (scrollToResults) {
+          var first = null;
+          for (var i = 0; i < changelogEntries.length; i++) {
+            if (!changelogEntries[i].nodes[0].hidden) { first = changelogEntries[i].nodes[0]; break; }
+          }
+          var anchorTarget = first || $('#changelogFilter');
+          if (anchorTarget) {
+            var rect = anchorTarget.getBoundingClientRect();
+            var above = count ? rect.top < 80 : rect.top < 60;
+            var below = rect.top > window.innerHeight - (count ? 140 : 80);
+            if (above || below) {
+              anchorTarget.scrollIntoView({ block: count ? 'start' : 'center', behavior: 'auto' });
+            }
+          }
+        }
       }
     }
-    field.addEventListener('input', filterChangelog);
+    field.addEventListener('input', function () { filterChangelog(false); });
     $('#changelogReset').addEventListener('click', function () {
+      changelogCat = 'alle';
       field.value = '';
-      filterChangelog();
       field.focus();
+      filterChangelog(true);
     });
-    filterChangelog();
+    document.addEventListener('click', function (event) {
+      var button = event.target.closest('[data-cl-cat]');
+      if (!button) return;
+      changelogCat = button.getAttribute('data-cl-cat');
+      filterChangelog(true);
+    });
+    filterChangelog(false);
   })();
 
   var printState = null;
@@ -1865,6 +2218,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 
 /* PROJECT CONTENT */
+  (function () {
+    var slider = $('#jobLevel');
+    function price(cents) {
+      return Math.floor(cents / 100) + ',' + String(cents % 100).padStart(2, '0');
+    }
+    function preview() {
+      var level = Number(slider.value);
+      $('#levelLabel').textContent = level;
+      $('#levelExample').textContent = (50 * level * (level - 1)).toLocaleString('de-DE') +
+        ' XP · ' + price(100 + (level - 1) * 5) + ' je Erz · ' + price(50 + (level - 1) * 2) + ' je Stamm';
+    }
+    slider.addEventListener('input', preview);
+    preview();
+  })();
   route();
 })();
 </script>

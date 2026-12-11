@@ -4,12 +4,17 @@ import java.util.Objects;
 import java.util.Set;
 
 public record JobDefinition(String id, String name, String description, boolean enabled,
-                            Set<ActivityType> activities) {
+                            Set<ActivityType> activities, Reward reward) {
+    public JobDefinition(String id, String name, String description, boolean enabled, Set<ActivityType> activities) {
+        this(id, name, description, enabled, activities, Reward.defaults(id));
+    }
+
     public JobDefinition {
         requireId(id);
         name = text(name, 64, "Jobname");
         description = text(description, 256, "Jobbeschreibung");
         activities = Set.copyOf(activities);
+        Objects.requireNonNull(reward);
         if (activities.isEmpty()) throw new IllegalArgumentException("Ein Job braucht mindestens eine Tätigkeit.");
     }
 

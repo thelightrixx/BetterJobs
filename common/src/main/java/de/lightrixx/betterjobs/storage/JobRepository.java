@@ -1,8 +1,11 @@
 package de.lightrixx.betterjobs.storage;
 
+import de.lightrixx.betterjobs.model.JobCatalogue;
 import de.lightrixx.betterjobs.model.JobDefinition;
+import de.lightrixx.betterjobs.model.Work;
 
 import javax.sql.DataSource;
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.Instant;
@@ -14,12 +17,20 @@ import java.util.UUID;
 /** Jede Instanz darf denselben MySQL-Bestand verwenden; das Limit wird unter einer Zeilensperre geprüft. */
 public final class JobRepository {
     public enum JoinResult { JOINED, ALREADY_JOINED, LIMIT_REACHED }
-    public record Membership(String job, Instant joinedAt) { }
+    public record Membership(String job, Instant joinedAt, long xp, BigDecimal earned) { }
+    public record Ranking(String name, long xp) { }
+    public record Award(String job, long previousXp, long totalXp, BigDecimal amount) { }
 
     private final DataSource source;
+    private final PayoutJournal journal;
 
     public JobRepository(DataSource source) {
         this.source = Objects.requireNonNull(source);
+        journal = new PayoutJournal(source);
+    }
+
+    public PayoutJournal journal() {
+        return journal;
     }
 
     public void initialize() throws SQLException {
@@ -27,8 +38,8 @@ public final class JobRepository {
             statement.executeUpdate("CREATE TABLE IF NOT EXISTS bj_schema (schema_key INT PRIMARY KEY, version INT NOT NULL)");
             statement.executeUpdate("INSERT IGNORE INTO bj_schema (schema_key, version) VALUES (1, 1)");
             try (var result = statement.executeQuery("SELECT version FROM bj_schema WHERE schema_key = 1")) {
-                if (!result.next() || result.getInt(1) != 1) {
-                    throw new SQLException("BetterJobs benötigt Schemaversion 1; vorhandene Daten bleiben erhalten.");
+                if (!result.next() || result.getInt(1) < 1 || result.getInt(1) > 2) {
+                    throw new SQLException("BetterJobs unterstützt Schemaversion 1 oder 2. Vorhandene Daten bleiben erhalten.");
                 }
             }
             statement.executeUpdate("CREATE TABLE IF NOT EXISTS bj_players (player_id VARCHAR(36) PRIMARY KEY) ENGINE=InnoDB");
@@ -41,6 +52,29 @@ public final class JobRepository {
                         FOREIGN KEY (player_id) REFERENCES bj_players(player_id)
                     ) ENGINE=InnoDB
                     """);
+            // MySQL bestätigt DDL einzeln. Nach einem Abbruch sind alle Schritte wiederholbar.
+            statement.executeUpdate("""
+                    CREATE TABLE IF NOT EXISTS bj_progress (
+                        player_id VARCHAR(36) NOT NULL,
+                        job_id VARCHAR(48) NOT NULL,
+                        player_name VARCHAR(64) NOT NULL,
+                        xp BIGINT NOT NULL,
+                        earned DECIMAL(30,2) NOT NULL,
+                        PRIMARY KEY (player_id, job_id),
+                        INDEX bj_ranking (job_id, xp, player_id)
+                    ) ENGINE=InnoDB
+                    """);
+            statement.executeUpdate("""
+                    CREATE TABLE IF NOT EXISTS bj_regions (
+                        player_id VARCHAR(36) NOT NULL,
+                        world_id VARCHAR(36) NOT NULL,
+                        region_x INT NOT NULL,
+                        region_z INT NOT NULL,
+                        PRIMARY KEY (player_id, world_id, region_x, region_z)
+                    ) ENGINE=InnoDB
+                    """);
+            journal.initialize(statement);
+            statement.executeUpdate("UPDATE bj_schema SET version = 2 WHERE schema_key = 1 AND version = 1");
         }
     }
 
@@ -53,12 +87,18 @@ public final class JobRepository {
 
     private List<Membership> list(Connection connection, UUID player) throws SQLException {
         try (var statement = connection.prepareStatement(
-                "SELECT job_id, joined_at FROM bj_memberships WHERE player_id = ? ORDER BY joined_at, job_id")) {
+                """
+                SELECT m.job_id, m.joined_at, COALESCE(p.xp, 0), COALESCE(p.earned, 0)
+                FROM bj_memberships m LEFT JOIN bj_progress p
+                    ON m.player_id = p.player_id AND m.job_id = p.job_id
+                WHERE m.player_id = ? ORDER BY m.joined_at, m.job_id
+                """)) {
             statement.setString(1, player.toString());
             try (var result = statement.executeQuery()) {
                 var memberships = new ArrayList<Membership>();
                 while (result.next()) {
-                    memberships.add(new Membership(result.getString(1), Instant.ofEpochMilli(result.getLong(2))));
+                    memberships.add(new Membership(result.getString(1), Instant.ofEpochMilli(result.getLong(2)),
+                            result.getLong(3), result.getBigDecimal(4)));
                 }
                 return List.copyOf(memberships);
             }
@@ -93,6 +133,78 @@ public final class JobRepository {
                 return statement.executeUpdate() == 1;
             }
         });
+    }
+
+    public List<Ranking> top(String job) throws SQLException {
+        JobDefinition.requireId(job);
+        try (var connection = source.getConnection(); var query = connection.prepareStatement("""
+                SELECT player_name, xp FROM bj_progress WHERE job_id = ?
+                ORDER BY xp DESC, player_id DESC LIMIT 10
+                """)) {
+            query.setString(1, job);
+            var ranking = new ArrayList<Ranking>();
+            try (var result = query.executeQuery()) {
+                while (result.next()) ranking.add(new Ranking(result.getString(1), result.getLong(2)));
+            }
+            return List.copyOf(ranking);
+        }
+    }
+
+    public List<Award> work(UUID player, String name, JobCatalogue catalogue, List<Work> actions) throws SQLException {
+        if (actions.isEmpty() || actions.size() > 64 || name.isBlank() || name.length() > 64) {
+            throw new IllegalArgumentException("Ungültiger Arbeitsauftrag.");
+        }
+        return withPlayer(player, connection -> {
+            var memberships = list(connection, player);
+            var counts = new int[memberships.size()];
+            for (Work action : actions) {
+                // Bei überlappenden Berufen zählt die älteste passende Mitgliedschaft.
+                for (int i = 0; i < memberships.size(); i++) {
+                    var job = catalogue.find(memberships.get(i).job()).orElse(null);
+                    if (job == null || !job.enabled() || !job.activities().contains(action.type())) continue;
+                    if (action.region() == null || discover(connection, player, action.region())) counts[i]++;
+                    break;
+                }
+            }
+            var awards = new ArrayList<Award>();
+            BigDecimal amount = BigDecimal.ZERO;
+            for (int i = 0; i < counts.length; i++) {
+                if (counts[i] == 0) continue;
+                var member = memberships.get(i);
+                var reward = catalogue.find(member.job()).orElseThrow().reward();
+                var gain = reward.apply(member.xp(), counts[i]);
+                try (var update = connection.prepareStatement("""
+                        INSERT INTO bj_progress (player_id, job_id, player_name, xp, earned) VALUES (?, ?, ?, ?, ?)
+                        ON DUPLICATE KEY UPDATE player_name = ?, xp = ?, earned = ?
+                        """)) {
+                    update.setString(1, player.toString());
+                    update.setString(2, member.job());
+                    update.setString(3, name);
+                    update.setLong(4, gain.totalXp());
+                    update.setBigDecimal(5, member.earned().add(gain.amount()));
+                    update.setString(6, name);
+                    update.setLong(7, gain.totalXp());
+                    update.setBigDecimal(8, member.earned().add(gain.amount()));
+                    update.executeUpdate();
+                }
+                amount = amount.add(gain.amount());
+                awards.add(new Award(member.job(), member.xp(), gain.totalXp(), gain.amount()));
+            }
+            if (amount.signum() > 0) journal.create(connection, player, name, amount);
+            return List.copyOf(awards);
+        });
+    }
+
+    private boolean discover(Connection connection, UUID player, Work.Region region) throws SQLException {
+        try (var insert = connection.prepareStatement("""
+                INSERT IGNORE INTO bj_regions (player_id, world_id, region_x, region_z) VALUES (?, ?, ?, ?)
+                """)) {
+            insert.setString(1, player.toString());
+            insert.setString(2, region.world().toString());
+            insert.setInt(3, region.x());
+            insert.setInt(4, region.z());
+            return insert.executeUpdate() == 1;
+        }
     }
 
     private <T> T withPlayer(UUID player, Transaction<T> transaction) throws SQLException {

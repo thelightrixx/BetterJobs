@@ -24,11 +24,29 @@ class SettingsTest {
     @Test void vorgabenUndFehlendeSchluesselWerdenOhneUeberschreibenGelesen() throws IOException {
         var settings = load("jobs:\n  max-active: 3", resource("jobs"), "prefix: ''");
         assertEquals(3, settings.maxActive());
-        assertEquals(2, settings.catalogue().available().size());
+        assertEquals(9, settings.catalogue().available().size());
         assertTrue(settings.database().tls());
         assertEquals("", settings.messages().get("prefix"));
         assertTrue(settings.messages().containsKey("joined"));
         assertFalse(settings.database().toString().contains("localhost"));
+    }
+
+    @Test void alterKatalogBleibtLesbarUndGeldWirdNurAlsDezimaltextAkzeptiert() throws IOException {
+        String old = """
+                jobs:
+                  miner:
+                    name: Bergarbeiter
+                    description: Erze abbauen
+                    enabled: true
+                    activities: [BREAK_ORE]
+                """;
+        var catalogue = load(resource("general"), old, resource("messages")).catalogue();
+        assertEquals(1, catalogue.available().size());
+        assertEquals("1.05", catalogue.find("miner").orElseThrow().reward().wage(100).toPlainString());
+        for (String invalid : new String[]{"wage: 0.1", "wage: '-1'", "per-level: '0.001'", "xp: 0"}) {
+            assertThrows(IllegalArgumentException.class, () -> load(resource("general"),
+                    old + "    " + invalid, resource("messages")));
+        }
     }
 
     @Test void fehlerhafteTypenIdsUndDoppelteSchluesselWerdenAbgelehnt() throws IOException {
@@ -49,5 +67,15 @@ class SettingsTest {
         String rendered = PlainTextComponentSerializer.plainText().serialize(
                 settings.render("joined", Map.of("name", "<red>Spielertext</red>")));
         assertTrue(rendered.contains("<red>Spielertext</red>"));
+    }
+
+    @Test void alterDiagnosehinweisUndFehlerhafteVerbindungsdatenWerdenNichtAusgegeben() throws IOException {
+        var settings = load(resource("general"), resource("jobs"),
+                "diagnostics: '<gray>MySQL: <database><newline>Auszahlungen: noch nicht implementiert</gray>'");
+        assertEquals("<gray>MySQL: <database></gray>", settings.messages().get("diagnostics"));
+        var error = assertThrows(IllegalArgumentException.class, () -> load("database:\n  password: [Testwert",
+                resource("jobs"), resource("messages")));
+        assertFalse(error.toString().contains("Testwert"));
+        assertNull(error.getCause());
     }
 }

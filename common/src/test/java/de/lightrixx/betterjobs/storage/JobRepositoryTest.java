@@ -1,12 +1,21 @@
 package de.lightrixx.betterjobs.storage;
 
+import de.lightrixx.betterjobs.economy.EconomyGateway.CreditResult;
+import de.lightrixx.betterjobs.model.ActivityType;
+import de.lightrixx.betterjobs.model.JobCatalogue;
+import de.lightrixx.betterjobs.model.JobDefinition;
+import de.lightrixx.betterjobs.model.Work;
 import org.h2.jdbcx.JdbcDataSource;
 import com.mysql.cj.jdbc.MysqlDataSource;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
 import java.sql.SQLException;
+import java.time.Instant;
+import java.util.List;
+import java.util.Set;
 import java.sql.DriverManager;
 import javax.sql.DataSource;
 import java.util.ArrayList;
@@ -25,6 +34,11 @@ class JobRepositoryTest {
     private String mysqlAdminUrl;
     private String mysqlUser;
     private String mysqlPassword;
+    private final JobCatalogue jobs = new JobCatalogue(List.of(
+            new JobDefinition("miner", "Bergarbeiter", "Erze", true, Set.of(ActivityType.BREAK_ORE)),
+            new JobDefinition("old", "Alt", "Inaktiv", false, Set.of(ActivityType.BREAK_LOG)),
+            new JobDefinition("explorer", "Entdecker", "Gebiete", true, Set.of(ActivityType.EXPLORE))));
+    private final Work ore = new Work(ActivityType.BREAK_ORE);
 
     @BeforeEach void setup() throws SQLException {
         mysqlAdminUrl = System.getenv("BETTERJOBS_TEST_MYSQL_URL");
@@ -123,6 +137,112 @@ class JobRepositoryTest {
         assertThrows(SQLException.class, () -> repository.join(player, "broken", 2));
         assertTrue(repository.list(player).isEmpty());
         assertEquals(JobRepository.JoinResult.JOINED, repository.join(player, "miner", 2));
+    }
+
+    @Test void nurPassendeMitgliederVerdienenUndBehaltenFortschrittNachWiedereintritt() throws SQLException {
+        var player = UUID.randomUUID();
+        repository.join(player, "old", 2);
+        assertTrue(repository.work(player, "Alex", jobs, List.of(ore, new Work(ActivityType.BREAK_LOG))).isEmpty());
+        assertEquals(0, repository.journal().pending());
+        repository.join(player, "miner", 2);
+        repository.work(player, "Alex", jobs, List.of(ore, ore));
+        repository.leave(player, "miner");
+        repository.join(player, "miner", 2);
+        var miner = repository.list(player).stream().filter(m -> m.job().equals("miner")).findFirst().orElseThrow();
+        assertEquals(20, miner.xp());
+        assertEquals(new BigDecimal("2.00"), miner.earned());
+        assertEquals(List.of(new JobRepository.Ranking("Alex", 20)), repository.top("miner"));
+        assertEquals(1, repository.journal().pending());
+    }
+
+    @Test void journalfehlerRolltAuchErkundungUndXpZurueck() throws SQLException {
+        var player = UUID.randomUUID();
+        repository.join(player, "explorer", 2);
+        var region = new Work(ActivityType.EXPLORE, new Work.Region(UUID.randomUUID(), -1, 0));
+        try (var connection = source.getConnection(); var statement = connection.createStatement()) {
+            statement.execute("ALTER TABLE bj_payouts ADD CONSTRAINT test_payment CHECK (player_name <> 'Reject')");
+        }
+        assertThrows(SQLException.class, () -> repository.work(player, "Reject", jobs, List.of(region)));
+        assertEquals(0, repository.list(player).getFirst().xp());
+        repository.work(player, "Alex", jobs, List.of(region, region));
+        assertTrue(repository.work(player, "Alex", jobs, List.of(region)).isEmpty());
+        assertEquals(5, repository.list(player).getFirst().xp());
+    }
+
+    @Test void neustartTimeoutUndVerspaeteteAntwortVerwendenDieselbeKennung() throws SQLException {
+        var player = UUID.randomUUID();
+        repository.join(player, "miner", 1);
+        repository.work(player, "Alex", jobs, List.of(ore));
+        var journal = repository.journal();
+        var now = Instant.now().plusSeconds(1);
+        var first = journal.reserve(now).getFirst();
+        var other = new JobRepository(source).journal();
+        assertTrue(other.reserve(now.plusSeconds(59)).isEmpty());
+        var retry = other.reserve(now.plusSeconds(60)).getFirst();
+        assertEquals(first.transaction(), retry.transaction());
+        assertEquals(first.amount(), retry.amount());
+        assertFalse(other.finish(retry, CreditResult.BALANCE_LIMIT, now.plusSeconds(61)));
+        assertTrue(journal.reserve(now.plusSeconds(120)).isEmpty());
+        var last = journal.reserve(now.plusSeconds(121)).getFirst();
+        assertEquals(first.transaction(), last.transaction());
+        assertTrue(journal.finish(last, CreditResult.ALREADY_PROCESSED, now.plusSeconds(122)));
+        assertFalse(journal.finish(first, CreditResult.FAILED, now.plusSeconds(123)));
+        assertTrue(other.history(player).getFirst().paid());
+        assertEquals(0, other.pending());
+        assertTrue(other.reserve(now.plusSeconds(5000)).isEmpty());
+    }
+
+    @Test void paralleleArbeitVerliertKeineXpUndBuchtDenAufstiegNurEinmal() throws Exception {
+        var player = UUID.randomUUID();
+        repository.join(player, "miner", 1);
+        try (var executor = Executors.newFixedThreadPool(4)) {
+            var tasks = new ArrayList<Callable<BigDecimal>>();
+            for (int i = 0; i < 12; i++) {
+                tasks.add(() -> new JobRepository(source).work(player, "Alex", jobs, List.of(ore)).getFirst().amount());
+            }
+            var total = BigDecimal.ZERO;
+            for (var future : executor.invokeAll(tasks)) total = total.add(future.get());
+            assertEquals(new BigDecimal("12.10"), total);
+        }
+        assertEquals(120, repository.list(player).getFirst().xp());
+        assertEquals(10, repository.journal().history(player).size());
+        assertEquals(12, repository.journal().pending());
+    }
+
+    @Test void upgradeVonSchemaEinsBehaeltMitgliedschaftenAuchBeiWiederholung() throws SQLException {
+        var player = UUID.randomUUID();
+        repository.join(player, "miner", 2);
+        try (var connection = source.getConnection(); var statement = connection.createStatement()) {
+            statement.executeUpdate("DROP TABLE bj_progress");
+            statement.executeUpdate("DROP TABLE bj_regions");
+            statement.executeUpdate("DROP TABLE bj_payouts");
+            statement.executeUpdate("UPDATE bj_schema SET version = 1");
+        }
+        repository.initialize();
+        assertEquals("miner", repository.list(player).getFirst().job());
+        repository.work(player, "Alex", jobs, List.of(ore));
+        repository.initialize();
+        assertEquals(10, repository.list(player).getFirst().xp());
+        assertEquals(1, repository.journal().pending());
+    }
+
+    @Test void paralleleServerReservierenJedeBuchungNurEinmal() throws Exception {
+        var player = UUID.randomUUID();
+        repository.join(player, "miner", 1);
+        for (int i = 0; i < 17; i++) repository.work(player, "Alex", jobs, List.of(ore));
+        var now = Instant.now().plusSeconds(1);
+        var ids = new java.util.HashSet<UUID>();
+        try (var executor = Executors.newFixedThreadPool(3)) {
+            var tasks = new ArrayList<Callable<List<PayoutJournal.Payment>>>();
+            for (int i = 0; i < 3; i++) tasks.add(() -> new JobRepository(source).journal().reserve(now));
+            for (var future : executor.invokeAll(tasks)) {
+                var reserved = future.get();
+                assertTrue(reserved.size() <= 16);
+                for (var payment : reserved) assertTrue(ids.add(payment.transaction()));
+            }
+        }
+        for (var payment : repository.journal().reserve(now)) assertTrue(ids.add(payment.transaction()));
+        assertEquals(17, ids.size());
     }
 
     @Test void neueresSchemaWirdOhneDatenverlustAbgelehnt() throws SQLException {

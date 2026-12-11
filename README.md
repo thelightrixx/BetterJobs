@@ -1,8 +1,8 @@
-# BetterJobs v0.1.0
+# BetterJobs v0.2.0
 
-BetterJobs ist die Grundlage für auswählbare Berufe auf Paper. Spieler können Holzfäller und Bergarbeiter nachschlagen, beitreten und sie wieder verlassen. Mitgliedschaften liegen in MySQL; standardmäßig sind zwei Jobs gleichzeitig erlaubt.
+In BetterJobs wählen Spieler bis zu zwei Berufe gleichzeitig. Beim Arbeiten sammeln sie Erfahrung und steigen bis Level 50 auf. Mit jedem Level steigt der Lohn. EconomySystem schreibt ihn automatisch gut.
 
-Dieser erste Stand enthält noch keine Tätigkeitswertung, Level oder Geldauszahlungen. Diese werden im nächsten Entwicklungsschritt ergänzt. Die öffentliche EconomySystem-API ist bereits angebunden.
+Zur Wahl stehen Holzfäller, Bergarbeiter, Landwirt, Fischer, Jäger, Tierzüchter, Schäfer, Entdecker und Schatzsucher. [Alle Tätigkeiten und Löhne](docs/index.html#/berufe) lassen sich im Handbuch nachschlagen.
 
 ## Einrichten
 
@@ -16,11 +16,18 @@ Nach dem ersten Start die Zugangsdaten in plugins/BetterJobs/config/general.yml 
 Mit `/betterjobs` oder `/betterjobs help [Seite]` siehst du die für deine Rechte verfügbaren Befehle. Die Verwaltung folgt `/betterjobs version`, `reload`, `diagnostics` und `update`. Ein Aufruf ohne Unterbefehl zeigt die Hilfe.
 <!-- /COMMAND-QUICKSTART -->
 
-Die Aliase /jobs und /bj verwenden dieselben Unterbefehle. Mit /jobs list siehst du die verfügbaren Berufe. /jobs join woodcutter tritt dem Holzfäller bei, /jobs join miner dem Bergarbeiter. /jobs profile zeigt die gespeicherten Mitgliedschaften; /jobs leave woodcutter beendet den Beruf.
+Öffne im Spiel `/jobs menu`. Mit Linksklick trittst du bei, mit Rechtsklick verlässt du einen Beruf. Umschalt + Linksklick zeigt seine Rangliste. Die Aliase `/jobs` und `/bj` unterstützen alle Unterbefehle.
+
+1. Mit `/jobs list` und `/jobs info miner` siehst du die Berufe und den Startlohn.
+2. Tritt mit `/jobs join miner` bei und baue im Überlebensmodus zehn Erze mit Drops ab. Mit den Standardwerten erreichst du Level 2. Das nächste Erz bringt 1,05 statt 1,00.
+3. Prüfe deinen Fortschritt mit `/jobs profile`, deine letzten Buchungen mit `/jobs payments` und die Rangliste mit `/jobs top miner`.
+4. Mit `/jobs leave miner` gibst du den Platz frei. Deine XP bleiben für einen späteren Wiedereinstieg gespeichert.
 
 ## Betrieb und Updates
 
-Vor einem Update MySQL und den Plugin-Datenordner gemeinsam sichern. Änderungen an Jobkatalog, Limit, Texten und Update-Einstellungen können mit /betterjobs reload übernommen werden. Eine geänderte Datenbankverbindung braucht einen Neustart. Ein ungültiger Reload erhält die bisherigen Werte.
+**Update von v0.1.0** · Stoppe alle beteiligten Server. Sichere MySQL, EconomySystem, Welten und Plugin-Daten gemeinsam. Beim Start ergänzt BetterJobs das Schema auf Version 2 und behält die Mitgliedschaften. Vorhandene `jobs.yml` bleiben unverändert. Übernimm die zusätzlichen Berufe aus der [Standarddatei](paper/src/main/resources/config/jobs.yml) und prüfe die Löhne vor dem Start. Bestehende Berufe erhalten auch ohne neue Felder XP und Geld.
+
+Mit `/betterjobs reload` übernimmst du Jobkatalog, Limit, Texte und Update-Einstellungen. Eine geänderte Datenbankverbindung braucht einen Neustart. Ein ungültiger Reload erhält die bisherigen Werte. `/betterjobs diagnostics` prüft die Anbindungen und zählt offene Buchungen.
 
 <!-- SHARED:readme-update-note -->
 Lies vor einem Update den [Changelog](docs/index.html#/changelog). [Speicherung und Sicherungen](docs/index.html#/speicher) nennt die zusammengehörigen Daten; [Betrieb und Updates](docs/index.html#/betrieb) beschreibt Vorbereitung, Neustart und Wiederherstellung.
@@ -38,7 +45,7 @@ Direkt zu [Installation](docs/index.html#/installation), [Schnellstart](docs/ind
 
 ## Download und eigener Build
 
-[BetterJobs v0.1.0 herunterladen](https://github.com/thelightrixx/BetterJobs/releases/tag/v0.1.0)
+[BetterJobs v0.2.0 herunterladen](https://github.com/thelightrixx/BetterJobs/releases/tag/v0.2.0)
 
 <!-- SHARED:readme-build -->
 Zum Bauen brauchst du JDK 25 oder neuer und Python ab 3.10. Unter Windows führt `build_all_jars.bat nobump ci` alle Prüfungen aus und stellt die Ergebnisse in `dist/` bereit. Maven wird gefunden oder als Version 3.9.11 heruntergeladen. Die [Entwicklungsanleitung](docs/index.html#/projektstandard) beschreibt auch den Build unter Linux und macOS. Ein Build erhöht keine Versionsnummer.

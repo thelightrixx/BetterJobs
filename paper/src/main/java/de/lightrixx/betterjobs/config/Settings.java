@@ -3,6 +3,7 @@ package de.lightrixx.betterjobs.config;
 import de.lightrixx.betterjobs.model.ActivityType;
 import de.lightrixx.betterjobs.model.JobCatalogue;
 import de.lightrixx.betterjobs.model.JobDefinition;
+import de.lightrixx.betterjobs.model.Reward;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -14,6 +15,7 @@ import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.constructor.SafeConstructor;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardOpenOption;
@@ -29,7 +31,8 @@ public record Settings(Database database, int maxActive, JobCatalogue catalogue,
     private static final MiniMessage MM = MiniMessage.builder().strict(true).build();
     private static final List<String> PLACEHOLDERS = List.of(
             "befehl", "seite", "seiten", "eingabe", "version", "paper", "java", "limit",
-            "name", "job", "description", "activities", "state", "count", "economy", "database");
+            "name", "job", "description", "activities", "state", "count", "economy", "database",
+            "xp", "level", "next", "wage", "increase", "earned", "amount", "rank", "date", "id", "page");
 
     public Settings {
         Objects.requireNonNull(database);
@@ -100,8 +103,11 @@ public record Settings(Database database, int maxActive, JobCatalogue catalogue,
                 if (!(activity instanceof String type)) throw new IllegalArgumentException("Tätigkeiten müssen Text sein.");
                 if (!activities.add(ActivityType.valueOf(type))) throw new IllegalArgumentException("Doppelte Tätigkeit: " + type);
             }
+            Reward fallback = Reward.defaults(entry.getKey());
+            var reward = new Reward(value.containsKey("xp") ? integer(value, "xp") : fallback.xp(),
+                    money(value, "wage", fallback.base()), money(value, "per-level", fallback.increase()));
             catalogue.add(new JobDefinition(entry.getKey(), text(value, "name"), text(value, "description"),
-                    bool(value, "enabled"), activities));
+                    bool(value, "enabled"), activities, reward));
         }
         var standard = yaml(defaultMessages);
         var custom = yaml(messages);
@@ -112,6 +118,9 @@ public record Settings(Database database, int maxActive, JobCatalogue catalogue,
             Object raw = custom.containsKey(key) ? custom.get(key) : standard.get(key);
             if (!(raw instanceof String value) || value.length() > 8192 || (!key.equals("prefix") && value.isBlank())) {
                 throw new IllegalArgumentException("Ungültiger Spieltext: " + key);
+            }
+            if (key.equals("diagnostics")) {
+                value = value.replace("<newline>Auszahlungen: noch nicht implementiert", "");
             }
             MM.deserialize(value, resolver);
             texts.put(key, value);
@@ -138,7 +147,14 @@ public record Settings(Database database, int maxActive, JobCatalogue catalogue,
         options.setMaxAliasesForCollections(0);
         options.setNestingDepthLimit(20);
         options.setCodePointLimit(MAX_FILE);
-        return map(new Yaml(new SafeConstructor(options)).load(text), "Konfiguration");
+        try {
+            return map(new Yaml(new SafeConstructor(options)).load(text), "Konfiguration");
+        } catch (org.yaml.snakeyaml.error.MarkedYAMLException invalid) {
+            // SnakeYAML hängt den Quelltext an die Ausnahme an, auch bei Zugangsdaten.
+            var mark = invalid.getProblemMark();
+            throw new IllegalArgumentException("Ungültiges YAML" + (mark == null ? "." :
+                    " in Zeile " + (mark.getLine() + 1) + ", Spalte " + (mark.getColumn() + 1) + "."));
+        }
     }
 
     private static Map<String, Object> map(Object raw, String field) {
@@ -156,6 +172,15 @@ public record Settings(Database database, int maxActive, JobCatalogue catalogue,
         return value;
     }
 
+    private static BigDecimal money(Map<String, Object> values, String key, BigDecimal fallback) {
+        if (!values.containsKey(key)) return fallback;
+        String amount = text(values, key);
+        if (!amount.matches("[0-9]{1,7}(\\.[0-9]{1,2})?")) {
+            throw new IllegalArgumentException(key + " braucht einen Dezimalbetrag mit höchstens zwei Nachkommastellen.");
+        }
+        return new BigDecimal(amount);
+    }
+
     private static int integer(Map<String, Object> values, String key) {
         if (!(values.get(key) instanceof Integer value)) throw new IllegalArgumentException(key + " muss eine ganze Zahl sein.");
         return value;
@@ -167,11 +192,15 @@ public record Settings(Database database, int maxActive, JobCatalogue catalogue,
     }
 
     public Component render(String key, Map<String, String> values) {
+        return render(key, values, true);
+    }
+
+    public Component render(String key, Map<String, String> values, boolean prefix) {
         String text = messages.get(key);
         if (text == null) throw new IllegalArgumentException("Unbekannter Spieltext: " + key);
         var resolver = TagResolver.resolver(values.entrySet().stream()
                 .map(value -> Placeholder.unparsed(value.getKey(), value.getValue())).toArray(TagResolver[]::new));
-        return MM.deserialize(messages.get("prefix") + text, resolver);
+        return MM.deserialize((prefix ? messages.get("prefix") : "") + text, resolver);
     }
 
     public void send(CommandSender sender, String key, Map<String, String> values) {

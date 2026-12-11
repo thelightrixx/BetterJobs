@@ -61,6 +61,48 @@
         ]
       },
       {
+        "name": "menu",
+        "syntax": "menu",
+        "description": "Berufe und Fortschritt im Menü ansehen und Berufe wechseln.",
+        "permissions": [
+          "betterjobs.use"
+        ],
+        "playerOnly": true,
+        "min": 0,
+        "max": 0,
+        "route": [
+          "menu"
+        ]
+      },
+      {
+        "name": "top",
+        "syntax": "top <Job>",
+        "description": "Die zehn besten Spieler eines Berufs nach XP anzeigen.",
+        "permissions": [
+          "betterjobs.use"
+        ],
+        "playerOnly": false,
+        "min": 1,
+        "max": 1,
+        "route": [
+          "top"
+        ]
+      },
+      {
+        "name": "payments",
+        "syntax": "payments",
+        "description": "Die letzten zehn eigenen Auszahlungen prüfen.",
+        "permissions": [
+          "betterjobs.use"
+        ],
+        "playerOnly": true,
+        "min": 0,
+        "max": 0,
+        "route": [
+          "payments"
+        ]
+      },
+      {
         "name": "list",
         "syntax": "list",
         "description": "Die freigegebenen Berufe anzeigen.",

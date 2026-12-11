@@ -9,7 +9,6 @@ public interface EconomyGateway {
 
     /**
      * Die Kennung muss vor dem Aufruf dauerhaft zum Anspruch gespeichert sein.
-     * v0.1.0 löst noch keine Auszahlungen aus.
      */
     CompletableFuture<CreditResult> credit(UUID transaction, UUID player, String name,
                                            BigDecimal amount, String reason);

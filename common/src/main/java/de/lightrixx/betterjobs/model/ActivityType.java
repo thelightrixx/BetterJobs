@@ -1,7 +1,13 @@
 package de.lightrixx.betterjobs.model;
 
-/** Beschreibt die vorgesehenen Tätigkeiten; v0.1.0 wertet noch keine Events aus. */
 public enum ActivityType {
     BREAK_LOG,
-    BREAK_ORE
+    BREAK_ORE,
+    HARVEST,
+    CATCH_FISH,
+    CATCH_TREASURE,
+    HUNT,
+    BREED,
+    SHEAR,
+    EXPLORE
 }

@@ -1,13 +1,77 @@
-# v0.1.0 verwaltet Berufe und Beitritte; Tätigkeiten zahlen noch kein Geld aus.
-# Stabile IDs verwenden. Umbenennen der ID erzeugt einen anderen Beruf.
+# IDs bleiben beim Umbenennen des Anzeigenamens gleich.
+# Pro Aktion zählt der zuerst beigetretene passende Beruf.
+# Geldwerte als Text in Anführungszeichen, maximal zwei Nachkommastellen.
+# wage gilt auf Level 1, per-level kommt je Aufstieg dazu (bis Level 50).
 jobs:
   woodcutter:
     name: Holzfäller
-    description: Holz sammeln und Wälder bewirtschaften.
+    description: Fälle ungeschälte Stämme oder Netherstiele.
     enabled: true
     activities: [BREAK_LOG]
+    xp: 5
+    wage: '0.50'
+    per-level: '0.02'
   miner:
     name: Bergarbeiter
-    description: Erze abbauen und unter Tage arbeiten.
+    description: Baue Erze oder antiken Schrott ab.
     enabled: true
     activities: [BREAK_ORE]
+    xp: 10
+    wage: '1.00'
+    per-level: '0.05'
+  farmer:
+    name: Landwirt
+    description: Ernte ausgewachsene Feldfrüchte.
+    enabled: true
+    activities: [HARVEST]
+    xp: 2
+    wage: '0.15'
+    per-level: '0.01'
+  fisher:
+    name: Fischer
+    description: Angle Kabeljau, Lachs, Tropen- oder Kugelfische.
+    enabled: true
+    activities: [CATCH_FISH]
+    xp: 15
+    wage: '1.50'
+    per-level: '0.07'
+  hunter:
+    name: Jäger
+    description: Besiege natürlich erschienene Monster.
+    enabled: true
+    activities: [HUNT]
+    xp: 12
+    wage: '1.20'
+    per-level: '0.06'
+  breeder:
+    name: Tierzüchter
+    description: Züchte Tiere und erhalte Nachwuchs.
+    enabled: true
+    activities: [BREED]
+    xp: 20
+    wage: '2.00'
+    per-level: '0.10'
+  shepherd:
+    name: Schäfer
+    description: Schere Schafe mit nachgewachsener Wolle.
+    enabled: true
+    activities: [SHEAR]
+    xp: 6
+    wage: '0.60'
+    per-level: '0.03'
+  explorer:
+    name: Entdecker
+    description: Betritt zu Fuß neue Gebiete von 512 × 512 Blöcken.
+    enabled: true
+    activities: [EXPLORE]
+    xp: 50
+    wage: '5.00'
+    per-level: '0.25'
+  treasure:
+    name: Schatzsucher
+    description: Angle seltene Schätze wie Sättel oder verzauberte Bücher.
+    enabled: true
+    activities: [CATCH_TREASURE]
+    xp: 40
+    wage: '4.00'
+    per-level: '0.20'
