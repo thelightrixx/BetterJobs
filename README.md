@@ -1,4 +1,4 @@
-# BetterJobs v0.2.0
+# BetterJobs v0.2.1
 
 In BetterJobs wählen Spieler bis zu zwei Berufe gleichzeitig. Beim Arbeiten sammeln sie Erfahrung und steigen bis Level 50 auf. Mit jedem Level steigt der Lohn. EconomySystem schreibt ihn automatisch gut.
 
@@ -20,10 +20,13 @@ Mit `/betterjobs` oder `/betterjobs help [Seite]` siehst du die für deine Recht
 
 1. Mit `/jobs list` und `/jobs info miner` siehst du die Berufe und den Startlohn.
 2. Tritt mit `/jobs join miner` bei und baue im Überlebensmodus zehn Erze mit Drops ab. Mit den Standardwerten erreichst du Level 2. Das nächste Erz bringt 1,05 statt 1,00.
-3. Prüfe deinen Fortschritt mit `/jobs profile`, deine letzten Buchungen mit `/jobs payments` und die Rangliste mit `/jobs top miner`.
-4. Mit `/jobs leave miner` gibst du den Platz frei. Deine XP bleiben für einen späteren Wiedereinstieg gespeichert.
+3. In `/jobs profile` und `/jobs menu` siehst du, wie viele Aktionen dir zum Aufstieg fehlen und wie viel du danach verdienst. Deine Rangliste findest du mit `/jobs top miner`.
+4. Prüfe mit `/jobs payments` deine letzten zehn Buchungen. Bei offenen Beträgen siehst du den letzten bekannten Stand und wann ein weiterer Versuch frühestens möglich ist.
+5. Mit `/jobs leave miner` gibst du den Platz frei. Im Menü siehst du vor dem Wiedereinstieg dein gespeichertes Level, deine XP und den Lohn zum aktuellen Tarif.
 
 ## Betrieb und Updates
+
+**Update von v0.2.0** · Sichere deine Daten, ersetze die Paper-JAR bei gestopptem Server und starte ihn neu. Das MySQL-Schema bleibt unverändert. Neue Texte liest BetterJobs aus der JAR, wenn sie in deiner `messages.yml` fehlen.
 
 **Update von v0.1.0** · Stoppe alle beteiligten Server. Sichere MySQL, EconomySystem, Welten und Plugin-Daten gemeinsam. Beim Start ergänzt BetterJobs das Schema auf Version 2 und behält die Mitgliedschaften. Vorhandene `jobs.yml` bleiben unverändert. Übernimm die zusätzlichen Berufe aus der [Standarddatei](paper/src/main/resources/config/jobs.yml) und prüfe die Löhne vor dem Start. Bestehende Berufe erhalten auch ohne neue Felder XP und Geld.
 
@@ -45,7 +48,7 @@ Direkt zu [Installation](docs/index.html#/installation), [Schnellstart](docs/ind
 
 ## Download und eigener Build
 
-[BetterJobs v0.2.0 herunterladen](https://github.com/thelightrixx/BetterJobs/releases/tag/v0.2.0)
+[BetterJobs v0.2.1 herunterladen](https://github.com/thelightrixx/BetterJobs/releases/tag/v0.2.1)
 
 <!-- SHARED:readme-build -->
 Zum Bauen brauchst du JDK 25 oder neuer und Python ab 3.10. Unter Windows führt `build_all_jars.bat nobump ci` alle Prüfungen aus und stellt die Ergebnisse in `dist/` bereit. Maven wird gefunden oder als Version 3.9.11 heruntergeladen. Die [Entwicklungsanleitung](docs/index.html#/projektstandard) beschreibt auch den Build unter Linux und macOS. Ein Build erhöht keine Versionsnummer.

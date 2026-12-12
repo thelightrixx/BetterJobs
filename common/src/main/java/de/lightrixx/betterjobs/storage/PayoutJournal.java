@@ -15,7 +15,12 @@ import java.util.UUID;
 
 public final class PayoutJournal {
     public record Payment(UUID transaction, UUID player, String name, BigDecimal amount, int attempts) { }
-    public record Entry(UUID transaction, Instant created, BigDecimal amount, boolean paid) { }
+    public record Entry(UUID transaction, Instant created, BigDecimal amount, boolean paid,
+                        int attempts, String lastResult, Instant retryAt) {
+        public Entry(UUID transaction, Instant created, BigDecimal amount, boolean paid) {
+            this(transaction, created, amount, paid, 0, null, null);
+        }
+    }
 
     private final DataSource source;
 
@@ -116,14 +121,18 @@ public final class PayoutJournal {
 
     public List<Entry> history(UUID player) throws SQLException {
         try (var connection = source.getConnection(); var query = connection.prepareStatement("""
-                SELECT transaction_id, created_at, amount, paid_at FROM bj_payouts
+                SELECT transaction_id, created_at, amount, paid_at, attempts, last_result, retry_at FROM bj_payouts
                 WHERE player_id = ? ORDER BY created_at DESC, transaction_id DESC LIMIT 10
                 """)) {
             query.setString(1, player.toString());
             var entries = new ArrayList<Entry>();
             try (var rows = query.executeQuery()) {
-                while (rows.next()) entries.add(new Entry(UUID.fromString(rows.getString(1)),
-                        Instant.ofEpochMilli(rows.getLong(2)), rows.getBigDecimal(3), rows.getObject(4) != null));
+                while (rows.next()) {
+                    Long retry = rows.getObject(7, Long.class);
+                    entries.add(new Entry(UUID.fromString(rows.getString(1)), Instant.ofEpochMilli(rows.getLong(2)),
+                            rows.getBigDecimal(3), rows.getObject(4) != null, rows.getInt(5), rows.getString(6),
+                            retry == null ? null : Instant.ofEpochMilli(retry)));
+                }
             }
             return List.copyOf(entries);
         }

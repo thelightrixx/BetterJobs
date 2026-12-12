@@ -1,13 +1,17 @@
 package de.lightrixx.betterjobs.config;
 
+import de.lightrixx.betterjobs.BetterJobsPlugin;
+import de.lightrixx.betterjobs.gui.JobsMenu;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 class SettingsTest {
     private String resource(String name) throws IOException {
@@ -29,6 +33,21 @@ class SettingsTest {
         assertEquals("", settings.messages().get("prefix"));
         assertTrue(settings.messages().containsKey("joined"));
         assertFalse(settings.database().toString().contains("localhost"));
+    }
+
+    @Test void aufstiegErscheintMitAltenTextdateienImProfilUndImMenue() throws IOException {
+        var settings = load(resource("general"), resource("jobs"), "prefix: 'Jobs » '");
+        var plugin = mock(BetterJobsPlugin.class);
+        when(plugin.settings()).thenReturn(settings);
+        when(plugin.format(new BigDecimal("1.05"))).thenReturn("1,05 Taler");
+        var menu = new JobsMenu(plugin);
+        var miner = settings.catalogue().find("miner").orElseThrow().reward();
+        var plain = PlainTextComponentSerializer.plainText();
+        assertEquals("Jobs » Noch 3 Aktionen bis Level 2 · danach 1,05 Taler je Aktion",
+                plain.serialize(menu.advancement(miner, 70, true).orElseThrow()));
+        assertEquals("Noch eine Aktion bis Level 2 · danach 1,05 Taler je Aktion",
+                plain.serialize(menu.advancement(miner, 90, false).orElseThrow()));
+        assertTrue(menu.advancement(miner, 122500, true).isEmpty());
     }
 
     @Test void alterKatalogBleibtLesbarUndGeldWirdNurAlsDezimaltextAkzeptiert() throws IOException {

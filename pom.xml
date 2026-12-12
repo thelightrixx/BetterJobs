@@ -3,7 +3,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>de.lightrixx</groupId>
   <artifactId>betterjobs-parent</artifactId>
-  <version>v0.2.0</version>
+  <version>v0.2.1</version>
   <packaging>pom</packaging>
   <name>BetterJobs (Parent)</name>
   <description>Auswählbare Jobs für Paper mit MySQL und direkter EconomySystem-Anbindung.</description>

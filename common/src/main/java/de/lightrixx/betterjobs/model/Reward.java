@@ -3,6 +3,7 @@ package de.lightrixx.betterjobs.model;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Objects;
+import java.util.Optional;
 
 public record Reward(int xp, BigDecimal base, BigDecimal increase) {
     public static final int MAX_LEVEL = 50;
@@ -44,6 +45,17 @@ public record Reward(int xp, BigDecimal base, BigDecimal increase) {
 
     public BigDecimal wage(long totalXp) {
         return base.add(increase.multiply(BigDecimal.valueOf(level(totalXp) - 1)));
+    }
+
+    public record Advancement(long actions, int level, BigDecimal wage) { }
+
+    public Optional<Advancement> nextAdvancement(long totalXp) {
+        long missing = remaining(totalXp);
+        if (missing == 0) return Optional.empty();
+        long actions = Math.ceilDiv(missing, xp);
+        // Eine Aktion kann mehrere Level überspringen.
+        long after = totalXp + actions * xp;
+        return Optional.of(new Advancement(actions, level(after), wage(after)));
     }
 
     public record Gain(long totalXp, BigDecimal amount) { }

@@ -15,6 +15,7 @@ import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.sql.DriverManager;
 import javax.sql.DataSource;
@@ -155,6 +156,24 @@ class JobRepositoryTest {
         assertEquals(1, repository.journal().pending());
     }
 
+    @Test void menueTrenntFrueherenFortschrittVonMitgliedschaftenUndFremdenSpielern() throws SQLException {
+        var player = UUID.randomUUID();
+        repository.join(player, "miner", 2);
+        repository.join(player, "removed", 2);
+        repository.work(player, "Alex", jobs, List.of(ore, ore));
+        assertTrue(repository.menu(player, jobs).previousXp().isEmpty());
+        repository.leave(player, "miner");
+        var menu = repository.menu(player, jobs);
+        assertEquals(List.of("removed"), menu.memberships().stream().map(JobRepository.Membership::job).toList());
+        assertEquals(Map.of("miner", 20L), menu.previousXp());
+        assertTrue(repository.menu(UUID.randomUUID(), jobs).previousXp().isEmpty());
+        var paused = new JobDefinition("miner", "Bergarbeiter", "Erze", false, Set.of(ActivityType.BREAK_ORE));
+        assertTrue(repository.menu(player, new JobCatalogue(List.of(paused))).previousXp().isEmpty());
+        assertTrue(repository.menu(player, new JobCatalogue(List.of(jobs.find("explorer").orElseThrow()))).previousXp().isEmpty());
+        assertEquals(JobRepository.JoinResult.JOINED, repository.join(player, "miner", 2));
+        assertTrue(repository.menu(player, jobs).previousXp().isEmpty());
+    }
+
     @Test void journalfehlerRolltAuchErkundungUndXpZurueck() throws SQLException {
         var player = UUID.randomUUID();
         repository.join(player, "explorer", 2);
@@ -167,6 +186,35 @@ class JobRepositoryTest {
         repository.work(player, "Alex", jobs, List.of(region, region));
         assertTrue(repository.work(player, "Alex", jobs, List.of(region)).isEmpty());
         assertEquals(5, repository.list(player).getFirst().xp());
+    }
+
+    @Test void verlaufUnterscheidetWartendeReservierteUndAbgeschlosseneBuchungen() throws SQLException {
+        var player = UUID.randomUUID();
+        repository.join(player, "miner", 1);
+        repository.work(player, "Alex", jobs, List.of(ore));
+        var journal = repository.journal();
+        var queued = journal.history(player).getFirst();
+        assertEquals(0, queued.attempts());
+        assertNull(queued.lastResult());
+        assertEquals(queued.created(), queued.retryAt());
+        var now = queued.created().plusSeconds(1);
+        var first = journal.reserve(now).getFirst();
+        var reserved = journal.history(player).getFirst();
+        assertEquals(1, reserved.attempts());
+        assertNull(reserved.lastResult());
+        assertEquals(now.plusSeconds(60), reserved.retryAt());
+        journal.finish(first, CreditResult.BALANCE_LIMIT, now);
+        var waiting = journal.history(player).getFirst();
+        assertFalse(waiting.paid());
+        assertEquals("BALANCE_LIMIT", waiting.lastResult());
+        assertEquals(now.plusSeconds(30), waiting.retryAt());
+        var retry = journal.reserve(waiting.retryAt()).getFirst();
+        assertEquals(queued.transaction(), retry.transaction());
+        journal.finish(retry, CreditResult.CREDITED, waiting.retryAt());
+        var paid = journal.history(player).getFirst();
+        assertTrue(paid.paid());
+        assertNull(paid.retryAt());
+        assertTrue(journal.history(UUID.randomUUID()).isEmpty());
     }
 
     @Test void neustartTimeoutUndVerspaeteteAntwortVerwendenDieselbeKennung() throws SQLException {

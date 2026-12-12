@@ -6,6 +6,7 @@ import de.lightrixx.betterjobs.model.ActivityType;
 import de.lightrixx.betterjobs.model.JobDefinition;
 import de.lightrixx.betterjobs.model.Reward;
 import de.lightrixx.betterjobs.storage.JobRepository.Membership;
+import de.lightrixx.betterjobs.storage.JobRepository.MenuData;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
@@ -26,6 +27,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
 public final class JobsMenu implements Listener {
@@ -35,17 +37,17 @@ public final class JobsMenu implements Listener {
     static final class Session implements InventoryHolder {
         final UUID owner;
         final Settings settings;
-        final List<Membership> memberships;
+        final MenuData data;
         final Map<Integer, String> jobs = new HashMap<>();
         final int page;
         final int pages;
         Inventory inventory;
         boolean busy;
 
-        Session(UUID owner, Settings settings, List<Membership> memberships, int page, int pages) {
+        Session(UUID owner, Settings settings, MenuData data, int page, int pages) {
             this.owner = owner;
             this.settings = settings;
-            this.memberships = memberships;
+            this.data = data;
             this.page = page;
             this.pages = pages;
         }
@@ -63,22 +65,23 @@ public final class JobsMenu implements Listener {
         var owner = player.getUniqueId();
         Settings settings = plugin.settings();
         var previous = player.getOpenInventory().getTopInventory();
-        plugin.storage(player, "Berufsmenü", storage -> storage.list(owner), memberships -> {
+        plugin.storage(player, "Berufsmenü", storage -> storage.menu(owner, settings.catalogue()), data -> {
             if (settings == plugin.settings() && player.hasPermission("betterjobs.use")
                     && previous.equals(player.getOpenInventory().getTopInventory())) {
-                show(player, memberships, 0);
+                show(player, data, 0);
             }
         });
     }
 
-    private void show(Player player, List<Membership> memberships, int page) {
+    private void show(Player player, MenuData data, int page) {
+        var memberships = data.memberships();
         var settings = plugin.settings();
         var catalogue = settings.catalogue();
         var entries = new LinkedHashMap<String, Membership>();
         for (var member : memberships) entries.put(member.job(), member);
         for (var job : catalogue.available()) entries.putIfAbsent(job.id(), null);
         int pages = Math.max(1, (entries.size() + PAGE_SIZE - 1) / PAGE_SIZE);
-        var session = new Session(player.getUniqueId(), settings, memberships, page, pages);
+        var session = new Session(player.getUniqueId(), settings, data, page, pages);
         var title = settings.render("menu-title", Map.of("count", Integer.toString(memberships.size()),
                 "limit", Integer.toString(settings.maxActive()), "page", (page + 1) + "/" + pages), false);
         session.inventory = plugin.getServer().createInventory(session, 54, title);
@@ -97,8 +100,12 @@ public final class JobsMenu implements Listener {
             });
             if (member != null) {
                 lore.add(line("progress", progressValues(member)));
-                job.ifPresent(definition -> lore.add(line("wage",
-                        Map.of("wage", plugin.format(definition.reward().wage(member.xp()))))));
+                job.ifPresent(definition -> {
+                    lore.add(line("wage", Map.of("wage", plugin.format(definition.reward().wage(member.xp())))));
+                    advancement(definition.reward(), member.xp(), false).ifPresent(lore::add);
+                });
+            } else if (data.previousXp().containsKey(id)) {
+                job.ifPresent(definition -> lore.add(returning(definition.reward(), data.previousXp().get(id))));
             }
             lore.add(line(member == null ? "menu-join" : job.isPresent() ? "menu-leave" : "menu-inactive", Map.of()));
             Material icon = job.map(definition -> icon(definition.activities().stream().min(Enum::compareTo).orElseThrow()))
@@ -127,6 +134,20 @@ public final class JobsMenu implements Listener {
         return Map.of("xp", Long.toString(member.xp()), "level", Integer.toString(level),
                 "next", level == Reward.MAX_LEVEL ? "Höchstlevel" : Reward.remaining(member.xp()) + " XP bis zum Aufstieg",
                 "earned", plugin.format(member.earned()));
+    }
+
+    Component returning(Reward reward, long xp) {
+        return line("menu-return", Map.of("level", Integer.toString(Reward.level(xp)), "xp", Long.toString(xp),
+                "wage", plugin.format(reward.wage(xp))));
+    }
+
+    public Optional<Component> advancement(Reward reward, long xp, boolean chat) {
+        return reward.nextAdvancement(xp).map(next -> {
+            String key = next.actions() == 1 ? "advance-one" : "advance-many";
+            var values = Map.of("count", Long.toString(next.actions()), "level", Integer.toString(next.level()),
+                    "wage", plugin.format(next.wage()));
+            return chat ? plugin.settings().render(key, values) : line(key, values);
+        });
     }
 
     private Component line(String key, Map<String, String> values) {
@@ -181,7 +202,7 @@ public final class JobsMenu implements Listener {
                 return;
             }
             if (action.equals("page")) {
-                show(player, session.memberships, session.page + (slot == 45 ? -1 : 1));
+                show(player, session.data, session.page + (slot == 45 ? -1 : 1));
             } else {
                 player.closeInventory();
                 Objects.requireNonNull(plugin.getCommand("betterjobs")).execute(player, "betterjobs", action.split(" "));
@@ -197,7 +218,7 @@ public final class JobsMenu implements Listener {
         }
         String id = session.jobs.get(slot);
         if (id == null) return null;
-        boolean joined = session.memberships.stream().anyMatch(member -> member.job().equals(id));
+        boolean joined = session.data.memberships().stream().anyMatch(member -> member.job().equals(id));
         if (click == ClickType.RIGHT && joined) return "leave " + id;
         if (click == ClickType.LEFT && !joined) return "join " + id;
         if (click == ClickType.SHIFT_LEFT && session.settings.catalogue().find(id).filter(JobDefinition::enabled).isPresent()) {

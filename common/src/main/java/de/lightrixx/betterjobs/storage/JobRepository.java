@@ -10,7 +10,10 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -18,6 +21,12 @@ import java.util.UUID;
 public final class JobRepository {
     public enum JoinResult { JOINED, ALREADY_JOINED, LIMIT_REACHED }
     public record Membership(String job, Instant joinedAt, long xp, BigDecimal earned) { }
+    public record MenuData(List<Membership> memberships, Map<String, Long> previousXp) {
+        public MenuData {
+            memberships = List.copyOf(memberships);
+            previousXp = Map.copyOf(previousXp);
+        }
+    }
     public record Ranking(String name, long xp) { }
     public record Award(String job, long previousXp, long totalXp, BigDecimal amount) { }
 
@@ -82,6 +91,29 @@ public final class JobRepository {
         Objects.requireNonNull(player);
         try (var connection = source.getConnection()) {
             return list(connection, player);
+        }
+    }
+
+    public MenuData menu(UUID player, JobCatalogue catalogue) throws SQLException {
+        try (var connection = source.getConnection()) {
+            var memberships = list(connection, player);
+            var active = memberships.stream().map(Membership::job).toList();
+            var candidates = catalogue.available().stream().map(JobDefinition::id)
+                    .filter(id -> !active.contains(id)).toList();
+            if (candidates.isEmpty()) return new MenuData(memberships, Map.of());
+
+            // Nur die IDs des aktuellen Katalogs abfragen, auch nach vielen Jobwechseln.
+            String placeholders = String.join(", ", Collections.nCopies(candidates.size(), "?"));
+            try (var query = connection.prepareStatement(
+                    "SELECT job_id, xp FROM bj_progress WHERE player_id = ? AND job_id IN (" + placeholders + ")")) {
+                query.setString(1, player.toString());
+                for (int i = 0; i < candidates.size(); i++) query.setString(i + 2, candidates.get(i));
+                var previous = new HashMap<String, Long>();
+                try (var rows = query.executeQuery()) {
+                    while (rows.next()) previous.put(rows.getString(1), rows.getLong(2));
+                }
+                return new MenuData(memberships, previous);
+            }
         }
     }
 

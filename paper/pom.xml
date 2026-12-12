@@ -4,7 +4,7 @@
   <parent>
     <groupId>de.lightrixx</groupId>
     <artifactId>betterjobs-parent</artifactId>
-    <version>v0.2.0</version>
+    <version>v0.2.1</version>
   </parent>
   <artifactId>betterjobs-paper</artifactId>
   <name>BetterJobs (Paper)</name>

@@ -3,11 +3,13 @@ package de.lightrixx.betterjobs.command;
 import de.lightrixx.betterjobs.BetterJobsPlugin;
 import de.lightrixx.betterjobs.model.JobDefinition;
 import de.lightrixx.betterjobs.model.Reward;
+import de.lightrixx.betterjobs.storage.PayoutJournal.Entry;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
 
+import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -42,10 +44,9 @@ public final class JobsCommand implements TabExecutor {
                 var player = ((Player) sender).getUniqueId();
                 plugin.storage(sender, "Buchungsverlauf", storage -> storage.journal().history(player), entries -> {
                     plugin.send(sender, "payments-header");
+                    var now = Instant.now();
                     for (var entry : entries) {
-                        plugin.send(sender, "payment", Map.of("date", DATE.format(entry.created()),
-                                "state", entry.paid() ? "gebucht" : "offen", "amount", plugin.format(entry.amount()),
-                                "id", entry.transaction().toString()));
+                        showPayment(sender, entry, now);
                     }
                     if (entries.isEmpty()) plugin.send(sender, "empty");
                 });
@@ -109,9 +110,10 @@ public final class JobsCommand implements TabExecutor {
                                 "name", plugin.settings().catalogue().displayName(membership.job())));
                         plugin.send(sender, "progress", plugin.menu().progressValues(membership));
                         plugin.settings().catalogue().find(membership.job()).filter(JobDefinition::enabled)
-                                .ifPresentOrElse(job -> plugin.send(sender, "wage", Map.of("wage",
-                                        plugin.format(job.reward().wage(membership.xp())))),
-                                        () -> plugin.send(sender, "paused"));
+                                .ifPresentOrElse(job -> {
+                                    plugin.send(sender, "wage", Map.of("wage", plugin.format(job.reward().wage(membership.xp()))));
+                                    plugin.menu().advancement(job.reward(), membership.xp(), true).ifPresent(sender::sendMessage);
+                                }, () -> plugin.send(sender, "paused"));
                     }
                     if (memberships.isEmpty()) plugin.send(sender, "empty");
                 });
@@ -121,6 +123,29 @@ public final class JobsCommand implements TabExecutor {
             default -> plugin.send(sender, "standard-unbekannt", Map.of("eingabe", args[0], "befehl", "/betterjobs help"));
         }
         return true;
+    }
+
+    void showPayment(CommandSender sender, Entry entry, Instant now) {
+        plugin.send(sender, "payment", Map.of("date", DATE.format(entry.created()),
+                "state", entry.paid() ? "gebucht" : "offen", "amount", plugin.format(entry.amount()),
+                "id", entry.transaction().toString()));
+        if (entry.paid()) return;
+
+        String reason = switch (entry.lastResult()) {
+            case null -> entry.attempts() == 0 ? "payment-queued" : "payment-unconfirmed";
+            case "BALANCE_LIMIT" -> "payment-limit";
+            case "READ_ONLY" -> "payment-denied";
+            case "INVALID" -> "payment-invalid";
+            default -> "payment-unconfirmed";
+        };
+        String state = plugin.settings().messages().get(reason);
+        if (entry.retryAt() == null) {
+            plugin.send(sender, "payment-unknown", Map.of("state", state));
+        } else if (entry.retryAt().isAfter(now)) {
+            plugin.send(sender, "payment-wait", Map.of("state", state, "date", DATE.format(entry.retryAt())));
+        } else {
+            plugin.send(sender, "payment-due", Map.of("state", state));
+        }
     }
 
     @Override public List<String> onTabComplete(CommandSender sender, Command command, String label, String[] args) {

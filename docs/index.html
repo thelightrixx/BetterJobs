@@ -618,7 +618,7 @@ details>div{padding:14px 18px 2px}
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
   </button>
   <button class="brand" id="brand" aria-label="Zur Startseite des Handbuchs"><svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#966000"/><g fill="none" stroke="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="18" height="13" rx="2"/><path d="M10 10V7a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3M5 15h18M12 14v4h4v-4"/></g></svg>BetterJobs <small>Handbuch</small></button>
-  <span class="ver">v0.2.0</span>
+  <span class="ver">v0.2.1</span>
   <div class="grow"></div>
   <button class="search-btn" id="searchBtn" aria-label="Handbuch durchsuchen">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -640,7 +640,7 @@ details>div{padding:14px 18px 2px}
 
 <p class="lead">Wähle deine Berufe, sammle Erfahrung und verdiene mit jedem Level mehr.</p>
 <div class="hero"><div class="hero-copy"><p>Ob du am liebsten Wälder bewirtschaftest, Tiere züchtest oder neue Gebiete erkundest, mit <code>/jobs menu</code> findest du die passenden Berufe.</p><p>Du kannst zwei der neun Berufe gleichzeitig ausüben. Wechselst du später zurück, arbeitest du mit deinem bisherigen Level weiter.</p><div class="hero-actions"><a class="hero-action primary" href="#/berufe">Berufe vergleichen</a><a class="hero-action" href="#/schnellstart">Ersten Lohn verdienen</a></div></div></div>
-<p class="muted">Handbuchstand · <time datetime="2026-12-11">11.12.2026</time> · v0.2.0 · Paper/Purpur 26.3</p>
+<p class="muted">Handbuchstand · <time datetime="2026-12-12">12.12.2026</time> · v0.2.1 · Paper/Purpur 26.3</p>
 <!-- SHARED:overview-cards -->
 <h2 data-anchor="was-moechtest-du-tun">Einstieg nach Aufgabe</h2>
 <div class="cards">
@@ -703,6 +703,7 @@ details>div{padding:14px 18px 2px}
 <li><strong>Beruf wechseln</strong>Im Menü leuchten aktive Berufe. Ein Rechtsklick beendet den Beruf sofort. Mit <code>/jobs leave miner</code> erreichst du dasselbe. Beim Wiedereintritt bleiben XP und Verdienst erhalten.</li>
 </ol>
 <p>Das Buch im Menü öffnet dein Profil, der Goldbarren zeigt deine letzten zehn Buchungen. Umschalt + Linksklick auf einen Beruf öffnet dessen Top 10. Die Rangliste enthält auch frühere Mitglieder mit ihrem zuletzt bei der Arbeit gespeicherten Namen.</p>
+<p>Hast du in einem früheren Beruf schon XP gesammelt, zeigt das Menü beim Wiedereinstieg dein Level, deine XP und den Lohn nach dem aktuellen Tarif. Erst mit dem Beitritt belegst du wieder einen Platz.</p>
 </section>
 
 <section class="page" data-id="berufe" data-title="Berufe und Löhne" data-group="Start">
@@ -720,6 +721,7 @@ details>div{padding:14px 18px 2px}
 <tr><td>Schatzsucher<br><code>treasure</code></td><td>Angle seltene Schätze wie Sättel oder verzauberte Bücher.<br><code>CATCH_TREASURE</code></td><td>40</td><td>4,00</td><td>0,20</td></tr>
 </tbody></table></div>
 <h2>Level und Lohn berechnen</h2>
+<p>In <code>/jobs profile</code> und <code>/jobs menu</code> siehst du für jeden aktiven Beruf, wie viele gewertete Aktionen bis zum Aufstieg fehlen. Mit 70 XP als Bergarbeiter brauchst du bei den Standardwerten noch drei Erze für Level 2. Ab dem vierten Erz erhältst du 1,05. Falls eine Aktion mehrere Level überspringt, zeigt die Vorschau das erreichte Level und den dazugehörigen Lohn. Auf Level 50 entfällt die Vorschau.</p>
 <p>Alle starten auf Level 1. Für den nächsten Aufstieg brauchst du 100 mal dein aktuelles Level an zusätzlichen XP. Level 2 beginnt bei 100 XP, Level 3 bei 300 XP und Level 50 bei 122.500 XP. Danach zählen weitere XP für die Rangliste. Der Lohn bleibt auf dem Höchstwert.</p>
 <p><label for="jobLevel">Beispiel für Level <output id="levelLabel" for="jobLevel">2</output></label> <input type="range" min="1" max="50" value="2" id="jobLevel"></p>
 <div class="mc" aria-live="polite"><div id="levelExample">Bergarbeiter · 100 XP · 1,05 je Erz</div></div>
@@ -905,17 +907,29 @@ menu-hint: &#x27;&lt;gray&gt;Mit &lt;gold&gt;/jobs menu&lt;/gold&gt; kannst du B
 reward: &#x27;&lt;gray&gt;Je Aktion &lt;gold&gt;&lt;xp&gt; XP&lt;/gold&gt; · Startlohn &lt;green&gt;&lt;wage&gt;&lt;/green&gt; · je Level +&lt;increase&gt;&lt;/gray&gt;&#x27;
 progress: &#x27;&lt;gray&gt;Level &lt;level&gt; · &lt;xp&gt; XP · &lt;next&gt; · verdient &lt;green&gt;&lt;earned&gt;&lt;/green&gt;&lt;/gray&gt;&#x27;
 wage: &#x27;&lt;gray&gt;Aktueller Lohn je Aktion &lt;green&gt;&lt;wage&gt;&lt;/green&gt;&lt;/gray&gt;&#x27;
+advance-one: &#x27;&lt;gray&gt;Noch eine Aktion bis Level &lt;level&gt; · danach &lt;green&gt;&lt;wage&gt;&lt;/green&gt; je Aktion&lt;/gray&gt;&#x27;
+advance-many: &#x27;&lt;gray&gt;Noch &lt;count&gt; Aktionen bis Level &lt;level&gt; · danach &lt;green&gt;&lt;wage&gt;&lt;/green&gt; je Aktion&lt;/gray&gt;&#x27;
 gain: &#x27;&lt;gold&gt;&lt;name&gt;&lt;/gold&gt; &lt;yellow&gt;+&lt;xp&gt; XP&lt;/yellow&gt; &lt;gray&gt;· Level &lt;level&gt; ·&lt;/gray&gt; &lt;green&gt;+&lt;amount&gt; verdient&lt;/green&gt;&#x27;
 level-up: &#x27;&lt;gold&gt;&lt;name&gt; · Level &lt;level&gt; erreicht!&lt;/gold&gt; &lt;gray&gt;Dein neuer Lohn beträgt &lt;green&gt;&lt;wage&gt;&lt;/green&gt; pro Aktion.&lt;/gray&gt;&#x27;
 top-header: &#x27;&lt;gold&gt;&lt;name&gt;&lt;/gold&gt; &lt;gray&gt;· Top 10 nach Erfahrung&lt;/gray&gt;&#x27;
 top-line: &#x27;&lt;yellow&gt;&lt;rank&gt;.&lt;/yellow&gt; &lt;white&gt;&lt;name&gt;&lt;/white&gt; &lt;gray&gt;· Level &lt;level&gt; · &lt;xp&gt; XP&lt;/gray&gt;&#x27;
 payments-header: &#x27;&lt;gray&gt;Deine letzten zehn Sammelbuchungen · Serverzeit&lt;/gray&gt;&#x27;
 payment: &#x27;&lt;gray&gt;&lt;date&gt; · &lt;white&gt;&lt;amount&gt;&lt;/white&gt; · &lt;state&gt; · &lt;id&gt;&lt;/gray&gt;&#x27;
+# Gründe werden als reiner Text in &lt;state&gt; eingesetzt.
+payment-queued: &#x27;Erster Versuch steht aus&#x27;
+payment-unconfirmed: &#x27;Noch keine Bestätigung&#x27;
+payment-limit: &#x27;Zuletzt war das Kontolimit erreicht&#x27;
+payment-denied: &#x27;EconomySystem hat die letzte Buchung abgelehnt&#x27;
+payment-invalid: &#x27;EconomySystem hat den Betrag als ungültig gemeldet&#x27;
+payment-wait: &#x27;&lt;yellow&gt;&lt;state&gt; · nächster Versuch frühestens am &lt;date&gt;&lt;/yellow&gt;&#x27;
+payment-due: &#x27;&lt;yellow&gt;&lt;state&gt; · nächster Versuch ist fällig&lt;/yellow&gt;&#x27;
+payment-unknown: &#x27;&lt;yellow&gt;&lt;state&gt; · Zeitpunkt unbekannt&lt;/yellow&gt;&#x27;
 pending: &#x27;&lt;gray&gt;Offene Sammelbuchungen auf allen Servern: &lt;count&gt;&lt;/gray&gt;&#x27;
 menu-title: &#x27;&lt;dark_gray&gt;Berufe · &lt;count&gt;/&lt;limit&gt; aktiv · Seite &lt;page&gt;&lt;/dark_gray&gt;&#x27;
 menu-job: &#x27;&lt;gold&gt;&lt;name&gt;&lt;/gold&gt; &lt;gray&gt;· &lt;job&gt;&lt;/gray&gt;&#x27;
 menu-description: &#x27;&lt;gray&gt;&lt;description&gt;&lt;/gray&gt;&#x27;
 menu-join: &#x27;&lt;green&gt;Linksklick zum Beitreten&lt;/green&gt;&#x27;
+menu-return: &#x27;&lt;gray&gt;Wiedereinstieg · Level &lt;level&gt; · &lt;xp&gt; XP · &lt;green&gt;&lt;wage&gt;&lt;/green&gt; je Aktion&lt;/gray&gt;&#x27;
 menu-leave: &#x27;&lt;yellow&gt;Aktiv · Rechtsklick zum Verlassen&lt;/yellow&gt;&#x27;
 menu-inactive: &#x27;&lt;red&gt;Pausiert · Rechtsklick zum Verlassen&lt;/red&gt;&#x27;
 paused: &#x27;&lt;yellow&gt;Dieser Beruf ist pausiert.&lt;/yellow&gt;&#x27;
@@ -994,6 +1008,9 @@ nachrichten:
 <li>Eine Transaktion speichert Fortschritt, neue Gebiete und den gemeinsamen positiven Lohn mit einer eindeutigen Kennung in <code>bj_payouts</code>. Erst danach zeigt die Aktionsleiste den Verdienst.</li>
 <li>BetterJobs reserviert bis zu 16 fällige Buchungen je Durchlauf. EconomySystem erhält die gespeicherte Kennung, UUID, den Namen und Betrag. Eine Bestätigung oder Duplikatmeldung schließt den Anspruch ab.</li>
 <li>Bei einem Fehler bleibt die Buchung offen. Nach 15 Sekunden ohne Antwort gilt das Ergebnis als unklar. Der nächste Versuch erfolgt nach 30 Sekunden, bei weiteren Fehlern mit wachsendem Abstand bis zu einer Stunde. Nach einem Absturz läuft die Reservierung nach 60 Sekunden ab. Jede Wiederholung verwendet dieselbe Kennung, auch ohne angemeldeten Spieler.</li></ol>
+<h2>Offene Buchungen prüfen</h2>
+<p><code>/jobs payments</code> zeigt die letzten zehn eigenen Buchungen in Serverzeit. Bei offenen Beträgen steht unter der Kennung, ob der erste Versuch noch aussteht, die Bestätigung fehlt oder EconomySystem zuletzt ein Kontolimit, eine Ablehnung oder einen ungültigen Betrag gemeldet hat.</p>
+<p>Die Uhrzeit gibt an, wann BetterJobs die Buchung frühestens erneut versuchen kann. Während eines laufenden Versuchs ist das zunächst das Ende der Reservierung. Eine Bestätigung kann schon vorher eintreffen. „Fällig“ bedeutet, dass die Wartezeit abgelaufen ist. Der tatsächliche Zeitpunkt hängt von der Verfügbarkeit von EconomySystem und der Zahl wartender Buchungen ab.</p>
 <h2>Sichern und wiederherstellen</h2>
 <p>Stoppe alle beteiligten Server und sichere BetterJobs, EconomySystem, die Welten mit den Blockmarkierungen und die Konfiguration gemeinsam. Stelle alle Bestandteile aus demselben Zeitpunkt wieder her. Lösche keine offenen Buchungen und löse keine zusätzliche manuelle Auszahlung aus. Prüfe das Wachstum des Buchungsjournals regelmäßig. BetterJobs behält bestätigte Einträge.</p>
 </section>
@@ -1009,6 +1026,15 @@ nachrichten:
 <h1>Changelog</h1>
 
 <div class="command-tools" role="search" aria-label="Versionen filtern"><label for="changelogFilter">Versionen filtern</label><div class="command-filter-row"><input id="changelogFilter" type="search" placeholder="Name, Stichwort oder Version" autocomplete="off" spellcheck="false" aria-controls="changelogVersions" aria-describedby="changelogFilterHint"><button type="button" id="changelogReset">Zurücksetzen</button></div><p id="changelogFilterHint">Mehrere Wörter grenzen die Treffer ein.</p><p id="changelogCount" role="status"></p></div><p id="changelogEmpty" class="empty" hidden>Keine passenden Treffer. Filter zurücksetzen.</p>
+<h2 class="cl-entry" data-anchor="v0-2-1" data-cats="bedienung update"><span class="cl-ver">v0.2.1</span> <span class="cl-title">Aufstieg, Wiedereinstieg und offene Buchungen</span></h2>
+<p><time datetime="2026-12-12">12.12.2026</time></p>
+<ul>
+<li>Im Profil und im Berufsmenü siehst du, wie viele Aktionen bis zum Aufstieg fehlen und wie viel du danach pro Aktion verdienst.</li>
+<li>Vor dem Wiedereinstieg zeigt <code>/jobs menu</code> dein gespeichertes Level, die XP und den Lohn zum aktuellen Tarif.</li>
+<li>Bei offenen Buchungen zeigt <code>/jobs payments</code> den letzten bekannten Stand und den frühestmöglichen nächsten Versuch in Serverzeit.</li>
+</ul>
+<p><strong>Update von v0.2.0</strong></p>
+<p>Sichere deine Daten, ersetze die Paper-JAR bei gestopptem Server und starte ihn neu. Das MySQL-Schema und die Auszahlungsregeln bleiben unverändert. Fehlende Texte liest BetterJobs aus der JAR. Prüfe anschließend <code>/jobs menu</code> und <code>/jobs payments</code>.</p>
 <h2 class="cl-entry" data-anchor="v0-2-0" data-cats="bedienung speicher sicherheit update"><span class="cl-ver">v0.2.0</span> <span class="cl-title">Neun Berufe mit Leveln und Lohn</span></h2>
 <p><time datetime="2026-12-11">11.12.2026</time></p>
 <ul>
